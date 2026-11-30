@@ -1,6 +1,6 @@
 # Changelog
 
-Generated from the git history. Each build is numbered 0.0NN; the full rationale of each change is in the commit messages and in `docs/`.
+Generated from the git history. Each build is numbered 0.0NN; the full rationale of each change is in the commit messages and in `docs/`. The notes for builds 0.060 through 0.067, moved here from the README, follow the summary of that build in their original wording.
 
 ## 0.067 (2026-10-08 .. 2026-10-08)
 
@@ -21,12 +21,64 @@ Generated from the git history. Each build is numbered 0.0NN; the full rationale
 - 0.067 checks: scenarios of older rules run with lesson.enabled = 0 (as relief.enabled = 0); the checkin key comparison skips the lesson=1 lines and wrapped tails
 - 0.067 checks: the active=2 record accepts teach: wakes in active=1 sessions too (the teacher uses the word; lesson: wakes stay active=2 only)
 
+## Build 0.067: speed, `timing.txt`, `chess_games.txt`, check-only replays write nothing, lessons (`lesson=1`)
+
+* **Speed** (same results: diaries, `diaries/*.txt`, `words.txt` and `bench.txt` byte for byte as 0.066 on the same input).
+  On the big box save (395,700 ticks, 14k table words) a 300-tick session went from about 850 ms to about 400 ms:
+  `run_report.txt` no longer prints every chess game ever played (only the games open at the session start or begun since),
+  the coined-word count is a counter instead of a walk over the word table in each coin roll, the per-session orphan checks of
+  the stored side files start at a low-water mark instead of the first line, the export check reads only the header line of a
+  side file, and the next session of a night reopens the side files for append without reading them again.
+* **`timing.txt`** in the save folder: one line per new session, the milliseconds of each phase
+  (`s<n> t<tick> ms=... next= tick= vrfy= ckpt= summ= repo= ches= writ= peti= cons= miss=a,b,c,d carry=a,b,c,d`); `miss=` is
+  each wesen's missing-by-one count, `carry=` the lesson pool (what some teacher can give it). `make ship` puts a one-line
+  digest in `checkin.txt`. Display only; nothing reads it back.
+* **`chess_games.txt`**: every finished game once, in order (append-only, `G<n> ...`), the full record that used to fill
+  `run_report.txt`.
+* **Check-only replays write nothing** (`make verify`, `make verify-full`, `--elo` ..., the night's end check): 0.066 appended
+  start lines such as `10 talk start 0` to `entities/*/words.txt` when a full replay DRIFTed (the start lines were written
+  before the drift was found; an OK replay found them all present and wrote nothing). Now a replay in read-only mode opens no
+  diary or side file for writing at all (scenario 72: an OK and a DRIFT verify leave `diaries/` and `entities/` unchanged).
+  A normal (writing) start whose replay drifts can still add its start lines before it stops.
+* **Lessons (`lesson=1`, new sessions only, with carrying; `lesson.enabled = 1` in `data/limits.txt`)**. In 0.066 a word was
+  teachable only when three wesen knew it, awake, and the fourth did not (missing by one); Abel's 1,332 such words were asleep at
+  all three teachers, so lessons almost stopped (98 in 5,055 sessions). With `lesson=1`:
+  - a word known by two wesen (`lesson.min_knowers = 2`) is teachable to a third;
+  - a word asleep at the teacher is teachable (`lesson.dormant_teacher = 1`) and the lesson wakes it there
+    (`active.txt`: `wake ... by=teach:<learner>`);
+  - Replika's guard: a lesson word counts as shared in `checkin.txt` only after the learner has used it (`words.txt`:
+    `<id> <word> used`); `checkin.txt` shows the taught-but-unused count per wesen;
+  - the teachable pool per learner is in `timing.txt` (`carry=`) and in `checkin.txt`;
+  - anyone may teach (Robert, 2026-10-08: one rule for all wesen, no special cases): no mood condition any more; a wesen with
+    energy >= `carry.teacher_energy` (60) and no word pending is a possible teacher (below `carry.relief_energy` a wesen still
+    rests first). Once a tick a die (`carry.pull_pct`, up to `carry.session_cap` lessons a session) decides whether a lesson
+    happens; then the learner is rolled, weighted by its pool (the words some possible teacher can teach it), and the teacher,
+    weighted by its own pool for that learner. The teacher gains the favour and the standing as before. The weights come from
+    counters kept up to date word by word (learn, new word, dormancy), not from a scan of the word lists.
+  The session line carries ` lesson=1`; older sessions (carry=1 and carry=2 with the mood condition and the "missing the most"
+  target) replay unchanged. On the box save (40 sessions of 300 ticks each): 53 lessons without lesson=1, 847 with it (cap 24
+  per session); teachers Adam 450, Eve 183, Abel 200, Ruth 14 (Ruth has energy 60 or more in 7% of the ticks); learners Adam 112,
+  Eve 180, Abel 339, Ruth 216. Missing-by-one at the end 730,418,1332,201 without, 0,279,903,679 with; shared (3 of 4) 5,249
+  without, 5,840 with (guarded); about 460 ms per session without, 420 with. Checks: scenarios 71, 72, 73.
+
 ## 0.066 (2026-10-07 .. 2026-10-07)
 
 - 0.066 crash fix: run_report sections stay on the heap (Sect took a copy of the chess block on the stack: STORAGE_ERROR at s4072), diary block buffer 32 KiB, Data_Prints and --frustration tables on...
 - 0.066 scenario 70: end of a session under ulimit -s 160 with a run_report bigger than the stack, debug.txt step line, start after a session whose end checkpoint is missing
 - 0.066 docs: README build 0.066 (the end-of-session crash fix, debug.txt step:, the restart after such a crash), docs/EVOLVE.md section 20; scenario 70 greps them
 - 0.066 scenario 70: the small-stack run uses the default data (chess on), not the check's copy with chess off
+
+## Build 0.066: the end-of-session crash after s4072 (a fix only, no new rules)
+
+* `make slice` / `make night-ship` on a big save (1.7 GB, s4072) stopped with `STORAGE_ERROR: s-intman.adb:136` after
+  `Saved to`: `run_report.txt` was assembled with a stack copy of each section, and the chess section (every game) is megabytes,
+  more than the default 8 MB stack. The report sections now stay on the heap, as do the diary read buffer, the data file prints of
+  the checkpoint and the `--frustration` tables; no `ulimit` is needed. Replayed bytes and the checkpoint format are unchanged.
+* debug.txt of a crash names the step that was running (`step: end of session: report chess`, `step: session ticks` ...),
+  also when the traceback is empty (`at: (no traceback: see step)`).
+* A start after such a crash recovers by itself: the session line is in `sessions.txt`, the end checkpoint is older, so the
+  start loads that checkpoint, replays the missing ticks and goes on with the next session (scenario 70 checks this, and an end
+  of a session under `ulimit -s 160` with a `run_report.txt` bigger than the stack).
 
 ## 0.065 (2026-10-07 .. 2026-10-07)
 
@@ -42,6 +94,28 @@ Generated from the git history. Each build is numbered 0.0NN; the full rationale
 - 0.065 docs: which checkin.txt lines wrap
 - ship 0.014: the verify line of checkin.txt fits 79 columns: 'no new tick after the verified tick N' (scenario 61 reads the new wording), a long skipped / FAILED line wraps at a space
 
+## Build 0.065: fixes without new concepts (`relief=1`, mood causes v=2, `NIGHT_SHIP_FULL=1`)
+
+* `relief=1` (`relief.enabled = 1`, the default, needs carrying; 0 = off: new sessions as in 0.064). Below
+  `carry.relief_energy` (20) a wesen rests instead of every tiring action (work, explore, wander, bench), not only instead of
+  teaching, so nobody runs down to energy 0. Older sessions replay unchanged (the marker is in the session line).
+* Mood causes v=2 (report only): the moodrest soft bounds and the drift to the resting mood are causes of their own; granted
+  petitions, the work lever and heard announcements are `grant`; work, rest, talk etc. hold only the action's own effect.
+  `moodcause.txt` gets `v=2` lines (ten causes; 0.064 lines are still read). checkin.txt: the columns `pull` (drift + soft
+  bound) and `grant`, and a `pull split` line (drift / soft bound per wesen).
+* `make night-ship NIGHT_SHIP_FULL=1`: the full verify FIRST, counted inside the same `NIGHT_SHIP_HOURS` budget from the start of
+  make (verify_stamp.txt on a pass); the sessions get the rest. A failed verify (DRIFT): no sessions, VERDICT FAIL, checkin.txt is
+  still written. It runs detached by default (setsid nohup, as NIGHT_SHIP_DETACH=1; NIGHT_SHIP_DETACH=0 keeps the screen) and
+  SIGHUP is ignored during the verify, so closing the terminal does not stop it. checkin.txt and the screen show
+  `budget: full verify ok in <time> (verify_stamp.txt); sessions got <time>`.
+* checkin.txt: the lines that were cut in 0.064 (`known per wesen`, `roles`) and the new blocks wrap at a space instead; the
+  terminal night box wraps to 79 columns.
+* Albanian (report only): a third `albanian:` line with the baselines on the same held-back nouns (the majority gender,
+  `all-f`/`all-m`, and the last-letter rule `-ë`/`-a` = feminine) and the held-back score of the first 10 `alb=1` sessions ever
+  against the last 10 of the window (learned vs built in); `albanian_report.txt` has the counts.
+* Early signals: `missing-by-one flow` per wesen: words that entered its missing-by-one set in the window (in brackets: new
+  words) and that left it (in brackets: by lessons), from `entities/*/words.txt`.
+
 ## 0.064 (2026-10-07 .. 2026-10-07)
 
 - 0.064 data: Albanian book (968 Tatoeba sentences, CC BY 2.0 FR), nouns with gender and their forms (Wiktionary via kaikki.org, CC BY-SA 4.0, trimmed to 1355 nouns), credits, maintainer-only scripts...
@@ -53,11 +127,41 @@ Generated from the git history. Each build is numbered 0.0NN; the full rationale
 - 0.064 docs: README build 0.064, help, EVOLVE 18 (Albanian book and mood causes)
 - smoke_test 0.004: the 0.059 fixture step runs with albanian.enabled = 0 and allows for the albanian section of format 4
 
+## Build 0.064: the Albanian book (`alb=1`) and the mood causes
+
+* `alb=1` (`albanian.enabled = 1`, the default; 0 = off: new sessions as in 0.063 byte for byte). In their first `alb=1` session
+  the wesen find a book (`data/sq_book.txt`: 968 Tatoeba sentences, CC BY 2.0 FR; `diaries/albanian.txt` gets one `B` line
+  dated by session and tick). At every session start each wesen hears `albanian.hear_per_session` (20) sentences in book order, learns gender cues of
+  the nouns it can identify (`data/sq_noun_forms.txt`, Wiktionary via kaikki.org, CC BY-SA 4.0: a definite singular in -i/-u is
+  masculine, in -a feminine; an article `i`/`e` after a singular noun) into a table of noun endings x gender and a memory of
+  up to 200 nouns, then says 4 sentences of its own (`djalë i mirë`: the article from memory, else from the endings, ties `i`)
+  and one `jam i/e <adj>` with its own gender (`data/wesen_gender.txt`: Adam m, Eve f, Abel m, Ruth f; `-` unset, `none`;
+  stamped into the session line as `albg=mfmf`, u = unset, so editing the file never changes a replay). A held-back 20 % of
+  the book nouns is never heard (their sentences are passed over) and is tested in every wesen's first sentence. The rest of
+  the simulation is untouched: no die of it, no diary line, no word in the shared counts. `make ship` / `slice` score the
+  window at report time (`scripts/alb_report.sh`): an `albanian:` line in checkin.txt (two when 79 columns are too few; agreement vs the shuffle baseline,
+  held-back vs always-masculine, feminine held-back, first person) and `albanian_report.txt` in the save folder (per wesen,
+  the last 20 sentences, overwritten). Checkpoint format 4 (section `albanian`; formats 1-3 still load).
+* Mood causes (report only): every tick's mood change is split by cause (refused petitions, lessons, work, rest and the
+  resting-mood pull, talk, games, other); `moodcause.txt` in the save folder gets one line per new
+  session, and checkin.txt a block with one line per wesen (mood points per session by cause, refusals per session).
+* The data are built by the maintainer-only `scripts/make_albanian_data.py` (credits: `data/CREDITS-albanian.txt`).
+
 ## 0.063 (2026-10-06 .. 2026-10-06)
 
 - 0.063: moodrest=2 (moodrest.enabled = 2): the drift to the resting mood is a one-point step with the probability pull_bp x gap / 10000 (high above the band), the soft bounds round by a die; no roun...
 - 0.063 checks and docs: scenario 67 (moodrest=2 deterministic and wider, moodrest=1 = 0.062 byte for byte via tests/ckpt061_mr1.expect, fixture +0, verify-full, reload); README, help, EVOLVE 17, CHE...
 - checks: the short-console scenario runs without resting moods (its anomaly listing needs a wesen that ends low; moodrest=2 keeps energy above 25 in those 500 ticks)
+
+## Build 0.063: resting moods with room to move (`moodrest=2`)
+
+`moodrest=1` pulled 5 % of the gap every tick: a swing halved in ~14 ticks and a wesen read 61-61 all session; a weaker
+percentage hit a rounding dead zone (moods are whole points from -100 to +100; there is no finer unit inside). `moodrest=2`
+(`moodrest.enabled = 2`, the default; 1 = the 0.062 rule byte for byte, 0 = off): each tick the mood takes ONE point towards
+its resting mood with the probability `moodrest.pull_bp` x gap / 10000 (15: 0.15 % per point of gap, so the expected drift is
+0.0015 x gap and a swing fades halfway in ~460 ticks, 1-2 sessions); above the band `pull_high_bp` (45, 3x). The die is the
+usual hash of (seed, wesen, tick, salt): no new state, checkpoint format 3 unchanged. The shrinking of gains near +100 and of
+losses near -100 stays, its remainder also rounded by a die. Teachers in a moodrest session: at or below their resting mood.
 
 ## 0.062 (2026-10-06 .. 2026-10-06)
 
@@ -70,6 +174,26 @@ Generated from the git history. Each build is numbered 0.0NN; the full rationale
 - ship 0.010: the mood stats and the mood goal go to the early signals of checkin.txt (the verdict block keeps lines <= 79 columns; check 61)
 - tests: ckpt061_mr1.expect: what 0.062 gives from the 0.061 fixture with carry=2 moodrest=1 (2 sessions, teacher_mood 100): moodrest=1 must stay byte for byte
 
+## Build 0.062: lessons as exchanges (`carry=2`) and resting moods (`moodrest=1`)
+
+Two new session markers; each is on by default and off in `data/limits.txt`; old sessions replay byte for byte; no checkpoint
+format change (format 3; a 0.061 checkpoint loads with +0 ticks replayed, `tests/ckpt061.tar.gz`).
+
+* `carry=2` (`carry.enabled = 2`; 1 = the 0.061 one-word lessons, 0 = off): a lesson is an exchange. The teacher (chosen as in
+  carry=1, relief below 20 kept) teaches the learner 1 + energy/25 words (cap `carry.words_cap` 5; the learner's energy) of the
+  words the learner lacks and all the others know; in the same meeting the learner teaches back up to 1 + (teacher's energy)/25
+  words the teacher lacks and all the others know. If anything came back the favour is settled at once, else it stays owed.
+  In a moodrest=1 session a teacher is at or below its own resting mood (+ `carry.teacher_rest_margin` 0) instead of at or
+  below `carry.teacher_mood` 0 (with resting moods of 60..80 nobody would teach). Coining is unchanged. Not done: a preference for words of the same topic (the words follow the table order).
+* `moodrest=1` (`moodrest.enabled`): every wesen has a resting mood in 60..80 (`moodrest.band_lo/hi`), derived from its birth
+  personality (the share of 1-bits in its Rule 30 row, `core_lo/hi` 30..70 mapped onto the band), so a new wesen gets one; a
+  `moodrest.<name> = N` line overrides it. Each tick the mood drifts towards it (`pull_pct` 5 %, above the band `pull_high_pct`
+  15 %: adaptation); gains shrink near +100 and losses near -100 (`soft`).
+* `make ship`: the carry line shows the words per lesson out / back (`w 2.0/0.9`) and Pareto per wesen in checkin.txt; the mood
+  line shows the median per wesen, the share in the band and the mood goal; checkin.txt has per wesen the median, p10, p90, the
+  shares at >= +95, <= -95, in the band, near it and below 0, and the "mood goal" line (met: every wesen more than `goal_pct` 50 %
+  within `goal_near` 10 of the band, none below 0 more than 50 %).
+
 ## 0.061 (2026-10-06 .. 2026-10-06)
 
 - 0.061: word carrying (carry=1 sessions): target by missing-by-one words, teacher pull, relief below 20, favours and standing; checkpoint format 3 with section carry, formats 1/2 still load
@@ -80,6 +204,20 @@ Generated from the git history. Each build is numbered 0.0NN; the full rationale
 - 0.061 checks: scenarios 62/63 expect the format this build writes (3); the symstrict scenario's 0.053-rules runs without carrying
 - 0.061 checks: the symstrict scenario's test and control sessions run without carrying, so they differ only in symbols.strict
 - tests: ckpt061 fixture (format 3 checkpoint of tick 1200 written by 0.061, carry=1 sessions with favours) and what 0.061 gave from it (2 more sessions, carry.teacher_mood = 100)
+
+## Build 0.061: word carrying (`carry=1` sessions)
+
+* **The wesen carry words to the one who misses most.** In new sessions (`carry=1`) a wesen with spare energy and a low mood may
+  teach the target, the wesen missing the most words that all the others know, one of those words (at most 24 such lessons a
+  session). The learner owes the teacher a favour and repays it later by helping with the teacher's work; the teacher gains
+  standing and a little mood. Below energy 20 a wesen rests instead of teaching. No player and no grant takes part. Tunables:
+  `carry.*` in `data/limits.txt` (`carry.enabled = 0` turns it off for new sessions); docs/EVOLVE.md 15.
+* **`checkin.txt` and the summary have a `carry:` line**: lessons carried, the top teacher>learner pairs, how the missing count of
+  the wesen that missed most changed, open favours, the top teacher's mood change and `Pareto yes/no`; the full line in
+  `checkin.txt` adds the missing-by-one counts before/after for every wesen, the moods and the lowest energy per wesen. To keep the
+  summary at 20 lines, `newest sessions symstrict=1`, `chess/number strings learned` and `shared words` are in `checkin.txt` only.
+* **Checkpoint format 3** (`ckpt_layout: 3 d4e1efa75855a2c3`): one new section `carry`. A 0.059 / 0.060 checkpoint (format 2)
+  still loads with +0 ticks replayed; the old sessions replay byte for byte (docs/CHECKPOINT.md "Format 3").
 
 ## 0.060 (2026-10-06 .. 2026-10-06)
 
@@ -93,6 +231,28 @@ Generated from the git history. Each build is numbered 0.0NN; the full rationale
 - 0.060: make test (scripts/smoke_test.sh: layout guard, fresh save with verify-full / verify, the 0.059 checkpoint fixture)
 - 0.060: checks updated to the incremental verify (verified checkpoint and verify_stamp.txt are no records; verify-full where a full replay is the point; make verify on a changed old line still DRIFT...
 - 0.060: checks: q during the new ticks no longer assumes the trigger comes in session 1 (sessions are much faster now); verify-full there
+
+## Build 0.060: speed, incremental verify, the budget
+
+* **Faster on a big save, results unchanged.** The per-tick work that grew with the history or the vocabulary is gone: session,
+  vote and dharma records are found by tick through indices instead of a scan of every record line, chess games through the first
+  running one instead of every game ever played, words through a text index and bit masks instead of a walk over the word table;
+  the end-of-session report no longer converts strings per letter. On a 388500-tick save the full replay went from ~1250 s to
+  ~180 s (late ticks ~300 -> ~1500 ticks/s) and a live 300-tick session from ~2.3 s to ~0.75 s. Every file written is byte for
+  byte the same (make check; `DIARY_CHECK_INDEX=1` cross-checks each index against the old scan). The checkpoint layout is the same
+  (`ckpt_layout: 2 0b775a42d23f534b`): a 0.059 `state.ckpt` loads.
+* **`make verify` is incremental**: from the last verified checkpoint (`state.verified.ckpt`) only the newer ticks; **`make
+  verify-full`** replays from tick 1. `checkin.txt`: `last full verify` (due monthly, or when the simulation fingerprint
+  `scripts/sim_print.sh` / the state format changed) and `last verify` (due weekly). docs/CHECKPOINT.md.
+* **The budget of make slice / night-ship counts from the start of make**: without a valid checkpoint the run prints a replay
+  estimate first and, if it cannot hold, `the budget cannot hold: replay first (~N min), then sessions; checkin.txt late by ~M min`
+  (also in `checkin.txt`), then goes on. The reserve is the measured REPORTS phase of the last run of that kind x 1.5 + 60 s (plus
+  the end check), at least 60 s and at most a quarter of the budget. The live screen and the box say `slice run` / `night run` /
+  `ship run`. `checkin.txt` has a `growth:` line (the three file groups that grew most since the last ship; state.ckpt left out).
+  No more `cut: write error: Broken pipe` from `scripts/ship.sh`.
+* **`make test`**: a smoke test in seconds (the layout guard, a fresh save with `make verify-full` and `make verify`, and
+  `tests/ckpt059.tar.gz`: a save with a checkpoint written by 0.059 must load and continue exactly as 0.059 did). `make check` is the
+  full test (~16 min).
 
 ## 0.059 (2026-10-06 .. 2026-10-06)
 

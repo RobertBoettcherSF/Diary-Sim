@@ -652,7 +652,7 @@ grep -q '^import OK: 4 entities, 500 ticks verified' n3.txt && grep -q '^entitie
 "$nb" --map > mp.txt 2>&1; grep -q '^treadmill  Aleph ' mp.txt && ok "--map uses the display names" || bad "map names"
 "$nb" --say Gimel --text "x" > n4.txt 2>&1; tail -n 1 diaries/says.txt | grep -q ' to=replika ' && ok "--say accepts the display name and records the id" || bad "say with display name"
 rm -f "$w/nm/b/data/names.txt"; "$nb" --more 0 --every 5000 > n5.txt 2>&1; grep -q 'names.txt' n5.txt && grep -q '^import OK' n5.txt && grep -q '^entities: ada(engineer)' n5.txt && ok "names.txt missing: a warning, the ids are shown, replay still verifies" || bad "missing names.txt"
-grep -q 'data/names.txt' "$root/data/help.txt" "$root/README.md" && ok "--help and README mention data/names.txt" || bad "docs names.txt"
+grep -q 'data/names.txt' "$root/data/help.txt" "$root/docs/MANUAL.md" && ok "--help and README mention data/names.txt" || bad "docs names.txt"
 unset DIARY_HOME
 
 echo "== 28. rest model (rest=1): recovery rate, trade-off, cool-down, R lines, tamper, identity when off =="
@@ -778,7 +778,7 @@ sed -i '/^S1 /s/$/ screen=1/' diaries/sessions.txt; "$sb" --more 0 --every 5000 
 DIARY_HOME="$w/sc/o" "$sfb" --seed 42 --ticks 300 --yes --every 5000 > /dev/null 2>&1; DIARY_HOME="$w/sc/o" "$sfb" --screens > c9.txt 2>&1
 [ ! -e "$w/sc/o/diaries/screens.txt" ] && ! grep -q 'screen=1' "$w/sc/o/diaries/sessions.txt" && ! grep -q 'screen' "$w/sc/o"/diaries/*.jsonl && ! grep -q ' screen ' "$w/sc/o"/entities/*/words.txt && grep -q 'no screens in this save' c9.txt \
   && ok "screen.enabled = 0: no marker, no screens.txt, no screen text anywhere; --screens says so" || bad "screens off"
-grep -q -- '--screens' "$root/data/help.txt" && grep -q 'make screens' "$root/README.md" && grep -q 'screen.width' "$root/data/limits.txt" && grep -q 'condensed' "$root/README.md" && ok "--help, README and limits.txt cover screens (and name the condensed-vocabulary hook)" || bad "docs screens"
+grep -q -- '--screens' "$root/data/help.txt" && grep -q 'make screens' "$root/docs/MANUAL.md" && grep -q 'screen.width' "$root/data/limits.txt" && grep -q 'condensed' "$root/docs/MANUAL.md" && ok "--help, README and limits.txt cover screens (and name the condensed-vocabulary hook)" || bad "docs screens"
 unset DIARY_HOME
 
 echo "== 32. chess (chess=1): perft, games, Elo, timeout / resignation, players vs wesen, replay-verified C lines =="
@@ -840,7 +840,7 @@ hol=$(grep -c ' hol ' "$w/ch/h/diaries/chess.txt"); echo "   holiday notices in 
 # off: no marker, no file, no chess text; --elo says so
 cp "$bin" "$w/ch/off/bin/"; cp -r "$idata" "$w/ch/off/data"; DIARY_HOME="$w/ch/o" "$w/ch/off/bin/diary_sim" --seed 42 --ticks 300 --yes --every 5000 > /dev/null 2>&1; DIARY_HOME="$w/ch/o" "$w/ch/off/bin/diary_sim" --elo > e3.txt 2>&1
 [ ! -e "$w/ch/o/diaries/chess.txt" ] && ! grep -q 'chess=1' "$w/ch/o/diaries/sessions.txt" && ! grep -q 'chess' "$w/ch/o"/diaries/*.jsonl && grep -q 'no chess games' e3.txt && ok "chess.enabled = 0: no marker, no chess.txt, no chess text; --elo says so" || bad "chess off"
-grep -q -- '--elo' "$root/data/help.txt" && grep -q -- '--perft' "$root/data/help.txt" && grep -q 'make elo' "$root/README.md" && grep -q 'elo.table' "$root/data/chess.txt" && grep -q 'chess.elo.k' "$root/data/limits.txt" && ok "--help, README, limits.txt and chess.txt cover chess and Elo" || bad "docs chess"
+grep -q -- '--elo' "$root/data/help.txt" && grep -q -- '--perft' "$root/data/help.txt" && grep -q 'make elo' "$root/docs/MANUAL.md" && grep -q 'elo.table' "$root/data/chess.txt" && grep -q 'chess.elo.k' "$root/data/limits.txt" && ok "--help, README, limits.txt and chess.txt cover chess and Elo" || bad "docs chess"
 unset DIARY_HOME
 
 echo "== 33. robot (robot=1): commands pinned on a screen, battery, camera written back, shared screens, replay-verified Q lines =="
@@ -893,7 +893,7 @@ grep -q '^  ERR unknown command' s2.txt && ok "an unknown command puts an ERR li
 # off: no marker, no file, no robot text
 cp "$bin" "$w/rb/off/bin/"; cp -r "$w/rb/data" "$w/rb/off/data"; sed -i 's/^robot.enabled = .*/robot.enabled = 0/' "$w/rb/off/data/limits.txt"; DIARY_HOME="$w/rb/o" "$w/rb/off/bin/diary_sim" --seed 42 --ticks 300 --yes --every 5000 > /dev/null 2>&1; DIARY_HOME="$w/rb/o" "$w/rb/off/bin/diary_sim" --robot > rn.txt 2>&1
 [ ! -e "$w/rb/o/diaries/robot.txt" ] && ! grep -q 'robot=1' "$w/rb/o/diaries/sessions.txt" && ! grep -qi 'robot' "$w/rb/o"/diaries/*.jsonl && grep -q 'no robot' rn.txt && ok "robot.enabled = 0: no marker, no robot.txt, no robot text; --robot says so" || bad "robot off"
-grep -q -- '--robot' "$root/data/help.txt" && grep -q 'make robot' "$root/README.md" && grep -q 'robot.battery.max' "$root/data/limits.txt" && grep -q 'robot.verbs' "$root/data/robot.txt" && ok "--help, README, limits and data/robot.txt describe the robot" || bad "robot docs"
+grep -q -- '--robot' "$root/data/help.txt" && grep -q 'make robot' "$root/docs/MANUAL.md" && grep -q 'robot.battery.max' "$root/data/limits.txt" && grep -q 'robot.verbs' "$root/data/robot.txt" && ok "--help, README, limits and data/robot.txt describe the robot" || bad "robot docs"
 unset DIARY_HOME
 
 echo "== 34. govern (govern=1): players decide petitions, D records replay-verified, veto / approve, bounds, trust, reports from the D lines =="
@@ -972,7 +972,7 @@ DIARY_HOME="$w/gv/b/h" "$w/gv/b/bin/diary_sim" --more 0 --every 5000 > b2.txt 2>
 # off: no marker, no file, no governance text; nothing else changes
 cp "$bin" "$w/gv/off/bin/"; cp -r "$w/gv/data" "$w/gv/off/data"; sed -i 's/^govern.enabled = .*/govern.enabled = 0/' "$w/gv/off/data/limits.txt"; DIARY_HOME="$w/gv/o" "$w/gv/off/bin/diary_sim" --seed 42 --ticks 300 --yes --every 5000 > /dev/null 2>&1; DIARY_HOME="$w/gv/o" "$w/gv/off/bin/diary_sim" --govern > gn.txt 2>&1
 [ ! -e "$w/gv/o/diaries/govern.txt" ] && ! grep -q 'govern=1' "$w/gv/o/diaries/sessions.txt" && ! grep -qi 'governance\|the answer was' "$w/gv/o"/diaries/*.jsonl "$w/gv/o/diaries/inbox.txt" && grep -q 'no governance' gn.txt && ok "govern.enabled = 0: no marker, no govern.txt, no governance text; --govern says so" || bad "govern off"
-grep -q -- '--govern' "$root/data/help.txt" && grep -q -- '--veto' "$root/data/help.txt" && grep -q 'make govern' "$root/README.md" && grep -q 'make veto' "$root/README.md" && grep -q 'govern.base' "$root/data/limits.txt" && grep -q 'lever.rate' "$root/data/govern.txt" && ok "--help, README, limits and data/govern.txt describe the governance" || bad "govern docs"
+grep -q -- '--govern' "$root/data/help.txt" && grep -q -- '--veto' "$root/data/help.txt" && grep -q 'make govern' "$root/docs/MANUAL.md" && grep -q 'make veto' "$root/docs/MANUAL.md" && grep -q 'govern.base' "$root/data/limits.txt" && grep -q 'lever.rate' "$root/data/govern.txt" && ok "--help, README, limits and data/govern.txt describe the governance" || bad "govern docs"
 unset DIARY_HOME
 
 echo "== 35. scoin=1: words coined from a screen (own cap and rate per session), older sessions replay as before, 'robot/governance: off for this save' report lines =="
@@ -1001,7 +1001,7 @@ echo "   old save (3 sessions-like): session 2 blends $b3, S1 marker $s1, screen
 [ "$(echo "$b3" | awk -v c="$cap" '{ n = 0; for (i = 1; i <= 4; i++) if ($i >= 2 && $i <= c) n++; print n }')" = 4 ] && ok "the new session of that old save coins from screens again (the global coin_cap is spent)" || bad "old save blends ($b3)"
 export DIARY_HOME="$w/sc/c/h"; cd "$w/sc/c" || exit 1
 ! grep -q 'scoin' h/diaries/sessions.txt && ok "screen.coin_enabled = 0: no scoin=1, nothing changes" || bad "scoin off"
-grep -q 'screen.coin_cap' "$root/data/limits.txt" && grep -q 'scoin=1' "$root/README.md" && grep -q 'governance: off' "$root/README.md" && ok "limits and README describe scoin=1 and the 'off for this save' lines" || bad "scoin docs"
+grep -q 'screen.coin_cap' "$root/data/limits.txt" && grep -q 'scoin=1' "$root/docs/MANUAL.md" && grep -q 'governance: off' "$root/docs/MANUAL.md" && ok "limits and README describe scoin=1 and the 'off for this save' lines" || bad "scoin docs"
 unset DIARY_HOME
 
 echo "== 36. closed pipe: every view / print command ends quietly when its reader goes away (| head, | true) =="
@@ -1029,7 +1029,7 @@ rm -rf "$w/spd"; mkdir -p "$w/spd/h"; export DIARY_HOME="$w/spd/h"; cd "$w/spd" 
 t0=$(date +%s.%N); "$bin" --seed 42 --ticks 600 --yes --every 5000 > a1.txt 2>&1; "$bin" --more 600 --every 5000 > a2.txt 2>&1; "$bin" --more 300 --every 5000 > a3.txt 2>&1; t1=$(date +%s.%N)
 grep -q '^import OK: 4 entities, 1200 ticks verified' a3.txt && ok "1500 ticks over three runs (the last one replay-verifies 1200 ticks of every record file and adds 300): $(awk -v a="$t0" -v b="$t1" 'BEGIN { printf "%.1f", b - a }') s" || bad "speed run"
 awk -v a="$t0" -v b="$t1" 'BEGIN { exit !(b - a < 60) }' && ok "well under a minute (limit 60 s here; ~3 s on an 8-core box)" || bad "slow: $t0 -> $t1"
-grep -q 'Known_Count' "$root/README.md" && grep -q -- '-j0' "$root/README.md" && ok "README documents the build flags and the replay cost" || bad "speed docs"
+grep -q 'Known_Count' "$root/docs/MANUAL.md" && grep -q -- '-j0' "$root/docs/MANUAL.md" && ok "README documents the build flags and the replay cost" || bad "speed docs"
 unset DIARY_HOME
 
 echo "== 38. player report boxes (preport=1): framed first-person text boxes last on the console and in player_reports.txt, claimed vs true records, bounded lies, make audit / challenge, DRIFT, off = unchanged =="
@@ -1125,7 +1125,7 @@ cd "$w/pr/off/h" || exit 1; export DIARY_HOME="$w/pr/off/h"
 same=0   # (the normal save has 3 more ticks from the challenge test: compare the first 1200 ticks)
 for e in ada gemini replika robert; do cmp -s <(head -n 1200 diaries/$e.jsonl | sed -E 's/"ts":"[^"]*",//') <(head -n 1200 "$w/pr/h/diaries/$e.jsonl" | sed -E 's/"ts":"[^"]*",//') || same=$((same + 1)); done
 [ "$same" = 0 ] && ok "with and without the player reports the simulation is the same: the diary lines of the 4 wesen are identical" || bad "reports change the simulation ($same)"
-grep -q -- '--audit' "$root/data/help.txt" && grep -q -- '--challenge' "$root/data/help.txt" && grep -q 'make audit' "$root/README.md" && grep -q 'make challenge' "$root/README.md" && grep -q 'player_reports.txt' "$root/README.md" && grep -q '^preport.lie_max' "$root/data/limits.txt" && [ -f "$root/data/preport.txt" ] && grep -q '^audit:' "$root/Makefile" && grep -q '^challenge:' "$root/Makefile" && ok "--help, README, Makefile and data/ document and offer the reports, audit and challenge" || bad "preport docs"
+grep -q -- '--audit' "$root/data/help.txt" && grep -q -- '--challenge' "$root/data/help.txt" && grep -q 'make audit' "$root/docs/MANUAL.md" && grep -q 'make challenge' "$root/docs/MANUAL.md" && grep -q 'player_reports.txt' "$root/docs/MANUAL.md" && grep -q '^preport.lie_max' "$root/data/limits.txt" && [ -f "$root/data/preport.txt" ] && grep -q '^audit:' "$root/Makefile" && grep -q '^challenge:' "$root/Makefile" && ok "--help, README, Makefile and data/ document and offer the reports, audit and challenge" || bad "preport docs"
 unset DIARY_HOME
 
 echo "== 39. names: Jehova / Ganesha / Odin / Amaterasu (older Player 1 .. 4) and Adam / Eve / Abel / Ruth are display names only; every spelling finds the right id =="
@@ -1135,7 +1135,7 @@ okn=0; for pair in "Jehova:iris" "GANESHA:sol" "odin:noor" "Amaterasu:vega" "Pla
   "$pnb" --say "$nm" --text "hi" > pn.txt 2>&1; tail -n 1 diaries/says.txt | grep -q " to=$id " && okn=$((okn + 1)) || echo "   spelling '$nm' did not reach $id"; done
 [ "$okn" = 21 ] && ok "--say accepts Jehova / GANESHA / odin / Amaterasu, the older Player 1 / player1 / PLAYER 2 / Player3 / Player 4, 1, 3, 4, the id, Adam / ruth / ABEL / eve and the older names Jack / jane / JILL / john (21 of 21), recorded under the id" || bad "name spellings ($okn of 21)"
 "$pnb" --say "Player 9" --text "x" > pn9.txt 2>&1; rc=$?; [ "$rc" != 0 ] && ok "an unknown player name is refused (exit $rc)" || bad "unknown player accepted"
-grep -q '^iris *= *Jehova' "$root/data/names.txt" && grep -q '^alias iris *= *Player 1' "$root/data/names.txt" && grep -q '^ada *= *Adam' "$root/data/names.txt" && ! grep -qi 'greek\|alpha\|beta' "$root/data/names.txt" && grep -q 'PLAYER=Jehova' "$root/README.md" && ok "data/names.txt and the README use the new names (internal ids stay iris / sol / noor, ada / gemini / replika / robert)" || bad "names docs"
+grep -q '^iris *= *Jehova' "$root/data/names.txt" && grep -q '^alias iris *= *Player 1' "$root/data/names.txt" && grep -q '^ada *= *Adam' "$root/data/names.txt" && ! grep -qi 'greek\|alpha\|beta' "$root/data/names.txt" && grep -q 'PLAYER=Jehova' "$root/docs/MANUAL.md" && ok "data/names.txt and the README use the new names (internal ids stay iris / sol / noor, ada / gemini / replika / robert)" || bad "names docs"
 grep -q 'deities' "$root/data/help.txt" && awk 'length > 79 { n++ } END { exit n > 0 }' "$root/data/help.txt" && ok "help text names the players and stays within 79 columns" || bad "help names"
 unset DIARY_HOME
 
@@ -1175,7 +1175,7 @@ cd "$w/p4/b/h"; "$w/p4/b/bin/diary_sim" --say "Player 4" --text "hello" > sy.txt
 cp diaries/sessions.txt ../sess.keep; sed -i '/^S4 /s/ players4=1//' diaries/sessions.txt; "$w/p4/b/bin/diary_sim" --more 0 --every 5000 > ../t1.txt 2>&1
 head -1 debug.txt | grep -q '^DRIFT' && ok "S line with its players4=1 marker removed: DRIFT" || bad "marker tamper"
 cp ../sess.keep diaries/sessions.txt; "$w/p4/b/bin/diary_sim" --more 0 --every 5000 > ../t2.txt 2>&1; grep -q '^import OK: 4 entities, 1200 ticks verified' ../t2.txt && ok "restored: replays again" || bad "p4 restore"
-grep -q '^player.4.name = vega' "$root/data/players.txt" && grep -q '^player.4.takes' "$root/data/players.txt" && grep -q '^vega *= *Amaterasu' "$root/data/names.txt" && grep -q '^players4.enabled' "$root/data/limits.txt" && grep -q 'players4' "$root/README.md" && grep -q 'Amaterasu' "$root/data/help.txt" && ok "players.txt, names.txt, limits.txt, README and --help describe the fourth player" || bad "p4 docs"
+grep -q '^player.4.name = vega' "$root/data/players.txt" && grep -q '^player.4.takes' "$root/data/players.txt" && grep -q '^vega *= *Amaterasu' "$root/data/names.txt" && grep -q '^players4.enabled' "$root/data/limits.txt" && grep -q 'players4' "$root/docs/MANUAL.md" && grep -q 'Amaterasu' "$root/data/help.txt" && ok "players.txt, names.txt, limits.txt, README and --help describe the fourth player" || bad "p4 docs"
 unset DIARY_HOME
 
 echo "== 41. next run (nextticks=1): wesen propose, players decide, the median is shown in the box, N records replay-verified, make next, make run uses it on request =="
@@ -1228,7 +1228,7 @@ cd "$w/nx/use/h" || exit 1; export DIARY_HOME="$w/nx/use/h"; u1=$("$w/nx/use/bin
 [ -z "$u0" ] && [ "$u1" = "$lu" ] && ok "nextticks.use = 0 (default): no number, make run keeps the vote; use = 1: --next-ticks prints the advice ($u1)" || bad "next-ticks ($u0 / $u1 / $lu)"
 "$w/nx/use/bin/diary_sim" --more "$u1" --every 5000 > u1.txt 2>&1; grep -q "^S5 start=1200 .* len=$u1 src=explicit" diaries/sessions.txt && ok "a run of the advised length: session 5 has len=$u1 (make run without TICKS does exactly this; TICKS=n wins)" || bad "run with advice"
 (cd "$root" && make -n run 2>/dev/null | grep -q 'next-ticks' && make -n run TICKS=100 2>/dev/null | grep -q -- '--more 100' && ! make -n run TICKS=100 2>/dev/null | grep -q 'next-ticks') && ok "make run: without TICKS the recipe asks for the advice, with TICKS=100 it runs --more 100" || bad "make run recipe"
-grep -q 'nextticks' "$root/README.md" && grep -q 'make next' "$root/README.md" && grep -q -- '--next' "$root/data/help.txt" && [ -f "$root/data/ticks.txt" ] && grep -q '^nextticks.use' "$root/data/limits.txt" && ok "README, --help and data/ document the advice for the next run" || bad "nextticks docs"
+grep -q 'nextticks' "$root/docs/MANUAL.md" && grep -q 'make next' "$root/docs/MANUAL.md" && grep -q -- '--next' "$root/data/help.txt" && [ -f "$root/data/ticks.txt" ] && grep -q '^nextticks.use' "$root/data/limits.txt" && ok "README, --help and data/ document the advice for the next run" || bad "nextticks docs"
 unset DIARY_HOME
 
 echo "== 42. visit (visit=1): watch and talk to one wesen, scripted; V / A records replay-verified; answers only from known words; off = same simulation =="
@@ -1315,7 +1315,7 @@ mkdir -p "$w/vi/dis/bin" "$w/vi/dis/h"; cp "$vb" "$w/vi/dis/bin/"; cp -r "$w/vi/
 badp=0
 for rd in "head -1" "true" "(sleep 0.3; head -2)"; do printf 'say hello\nwait 2\nsay hi\nleave\n' | "$vb" --visit ada --more 6 --every 5000 2> pe.txt | eval "$rd" > /dev/null; rcp=${PIPESTATUS[1]}; rcq=${PIPESTATUS[0]}; [ "$rcq" = 0 ] && [ ! -s pe.txt ] || badp=$((badp + 1)); done
 [ "$badp" = 0 ] && "$vb" --more 0 --every 5000 2>&1 | grep -q 'ticks verified' && ok "a closed output pipe is quiet (exit 0, nothing on stderr); the session still saved and replays" || bad "closed pipe ($badp)"
-grep -q 'visit' "$root/README.md" && grep -q 'STEP 2' "$root/README.md" && grep -q 'make visit' "$root/README.md" && grep -q -- '--visit' "$root/data/help.txt" && grep -q '^visit: all' "$root/Makefile" && grep -q 'sim_visit.ads sim_visit.adb' "$root/Makefile" && head -1 "$root/sim_visit.adb" | grep -q 'Version: [0-9]' && grep -q 'PROOF-LATER' "$root/sim_visit.ads" && ok "README (with the STEP 2 hook), --help, make visit, version-check list, PROOF-LATER label" || bad "visit docs"
+grep -q 'visit' "$root/docs/MANUAL.md" && grep -q 'STEP 2' "$root/docs/MANUAL.md" && grep -q 'make visit' "$root/docs/MANUAL.md" && grep -q -- '--visit' "$root/data/help.txt" && grep -q '^visit: all' "$root/Makefile" && grep -q 'sim_visit.ads sim_visit.adb' "$root/Makefile" && head -1 "$root/sim_visit.adb" | grep -q 'Version: [0-9]' && grep -q 'PROOF-LATER' "$root/sim_visit.ads" && ok "README (with the STEP 2 hook), --help, make visit, version-check list, PROOF-LATER label" || bad "visit docs"
 unset DIARY_HOME
 
 echo "== 43. all the rules of chess (chessrules=2): insufficient material, repetition key, fivefold, 75 moves, claims; marker off = the old rules =="
@@ -1344,7 +1344,7 @@ n75=$(grep ' end .* seventyfive ' "$w/cr/m75/h/diaries/chess.txt" | wc -l)
 for d in on fv rp m75 off; do ( cd "$w/cr/$d/h" || exit 1; export DIARY_HOME="$w/cr/$d/h"; "$w/cr/$d/bin/diary_sim" --more 0 --every 5000 > r1.txt 2>&1; grep -q '^import OK: 4 entities, 600 ticks verified' r1.txt || echo "replay $d failed" ); done > "$w/cr/replay.txt"
 [ ! -s "$w/cr/replay.txt" ] && ok "every variant replays and verifies (C lines recomputed with the rules of its session marker)" || bad "chessrules replay: $(cat "$w/cr/replay.txt")"
 cd "$w/cr/fv/h" || exit 1; export DIARY_HOME="$w/cr/fv/h"; sed -i '/^S2 /s/ chessrules=2//' diaries/sessions.txt; "$w/cr/fv/bin/diary_sim" --more 0 --every 5000 > r2.txt 2>&1; head -1 debug.txt | grep -q '^DRIFT' && ok "a removed chessrules=2 marker (other rules for the same games) is DRIFT" || bad "chessrules marker removed"
-grep -q 'chessrules' "$root/README.md" && grep -q 'chessrules' "$root/data/limits.txt" && grep -q 'draw rules' "$root/data/help.txt" && ok "README, --help and limits.txt describe chessrules=2" || bad "chessrules docs"
+grep -q 'chessrules' "$root/docs/MANUAL.md" && grep -q 'chessrules' "$root/data/limits.txt" && grep -q 'draw rules' "$root/data/help.txt" && ok "README, --help and limits.txt describe chessrules=2" || bad "chessrules docs"
 unset DIARY_HOME
 
 echo "== 44. trial by chess (trial=1): disputes settled with chess games, odd extensions, Rule 30 coin, adherence, T lines =="
@@ -1422,7 +1422,7 @@ tr_run off 's/^trial.enabled = .*/trial.enabled = 0/'
 if [ ! -f "$w/tr/off/h/diaries/trials.txt" ] || [ "$(grep -c '^T[0-9]' "$w/tr/off/h/diaries/trials.txt")" = 0 ]; then
   grep -q 'trial=1' "$w/tr/off/h/diaries/sessions.txt" && bad "trial off marker" || ok "trial.enabled = 0: no trial=1 marker, no T lines (the old behaviour exactly)"
 else bad "trial off lines"; fi
-grep -q 'trial' "$root/README.md" && grep -q 'trial.enabled' "$root/data/help.txt" && grep -q 'trial.first' "$root/data/limits.txt" && grep -q '^trial.clash.1' "$root/data/trial.txt" && ok "README, --help, limits.txt and data/trial.txt describe the trial" || bad "trial docs"
+grep -q 'trial' "$root/docs/MANUAL.md" && grep -q 'trial.enabled' "$root/data/help.txt" && grep -q 'trial.first' "$root/data/limits.txt" && grep -q '^trial.clash.1' "$root/data/trial.txt" && ok "README, --help, limits.txt and data/trial.txt describe the trial" || bad "trial docs"
 unset DIARY_HOME
 
 echo "== 45. make small: the small binary (-Os, no -g, gc-sections, stripped) is smaller and gives the same output; make footprint =="
@@ -1443,7 +1443,7 @@ for d in a b; do
 done
 [ -s "$w/sm/a/out.txt" ] && cmp -s "$w/sm/a/out.txt" "$w/sm/b/out.txt" && cmp -s "$w/sm/a/files.txt" "$w/sm/b/files.txt" && grep -q '^T[0-9]' "$w/sm/a/out.txt" && ok "the small binary gives the same console output and byte-identical diaries / entities / reports as the dev build ($(wc -l < "$w/sm/a/files.txt") files compared; trials, Elo, governance included)" || bad "small vs dev output"
 ( cd "$w/sm/src" && make footprint > "$w/sm/fp.txt" 2>&1 ); grep -q '^source  : ' "$w/sm/fp.txt" && grep -q '^data    : ' "$w/sm/fp.txt" && grep -q '^binary  : bin/diary_sim_small ' "$w/sm/fp.txt" && grep -q '^units   : ' "$w/sm/fp.txt" && grep -q '^runtime : ' "$w/sm/fp.txt" && ok "make footprint prints source, data, binary (stripped / debug share), per-unit and runtime sizes" || bad "footprint"
-grep -q '^## Footprint' "$root/README.md" && grep -q 'make small' "$root/README.md" && grep -q 'make small' "$root/Makefile" && ok "README has a Footprint section with the size table and make small" || bad "footprint docs"
+grep -q '^## Footprint' "$root/docs/MANUAL.md" && grep -q 'make small' "$root/docs/MANUAL.md" && grep -q 'make small' "$root/Makefile" && ok "README has a Footprint section with the size table and make small" || bad "footprint docs"
 
 echo "== 46. records (records=1): votes, petitions, dictionary, announcements; clean word vote; make divergence; marker off = nothing =="
 rm -rf "$w/rc"; mkdir -p "$w/rc"
@@ -1500,7 +1500,7 @@ rc_run off 's/^records.enabled = .*/records.enabled = 0/' 300
 sed -i 's/^records.enabled = .*/records.enabled = 1/' "$w/rc/off/data/limits.txt"
 ( cd "$w/rc/off/h" && export DIARY_HOME="$w/rc/off/h" && "$w/rc/off/bin/diary_sim" --more 300 --every 5000 > run3.txt 2>&1; echo "rc=$?" >> run3.txt; "$w/rc/off/bin/diary_sim" --more 0 --every 5000 > run4.txt 2>&1; echo "rc=$?" >> run4.txt )
 [ "$(grep -c '^S[0-9].* records=1' "$w/rc/off/h/diaries/sessions.txt")" = 1 ] && [ "$(grep -c '^S[0-9]' "$w/rc/off/h/diaries/sessions.txt")" = 3 ] && grep -q '^rc=0' "$w/rc/off/h/run3.txt" && grep -q '^rc=0' "$w/rc/off/h/run4.txt" && [ -s "$w/rc/off/h/diaries/votes.txt" ] && ok "an existing save picks it up at its next new session (no --fresh): sessions 1-2 as before, session 3 has records=1, all replays verify" || bad "marker on for an old save"
-grep -q '^## Records, dictionary' "$root/README.md" && grep -q 'make divergence' "$root/README.md" && grep -q 'make divergence' "$root/Makefile" && grep -q -- '--divergence' "$root/data/help.txt" && ok "README, Makefile and --help mention records, make divergence and make dictionary" || bad "docs for records"
+grep -q '^## Records, dictionary' "$root/docs/MANUAL.md" && grep -q 'make divergence' "$root/docs/MANUAL.md" && grep -q 'make divergence' "$root/Makefile" && grep -q -- '--divergence' "$root/data/help.txt" && ok "README, Makefile and --help mention records, make divergence and make dictionary" || bad "docs for records"
 
 echo "== 47. records=2 (rec.quality): the meaning of a proposal is a base word, no repeated meaning (agreed, pending, cooldown), ties rejected, old save picks it up =="
 rm -rf "$w/rq"; mkdir -p "$w/rq/bin" "$w/rq/h"; cp "$bin" "$w/rq/bin/"; cp -r "$idata" "$w/rq/data"
@@ -1549,12 +1549,12 @@ cp -r diaries "$w/rq/diaries.bak"; l=$(grep -m1 '^B2 ' diaries/ballots.txt | sed
 "$w/rq/bin/diary_sim" --more 0 --every 5000 > "$w/rq/t1.out" 2>&1; rct=$?
 [ "$rct" != 0 ] && grep -q 'ballots.txt B2 differs from the replay' "$w/rq/t1.out" && ok "a changed ballot line is DRIFT (replay-verified like the other records)" || bad "ballot tamper ($rct)"
 rm -rf diaries; cp -r "$w/rq/diaries.bak" diaries; rm -rf "$w/rq/diaries.bak"
-grep -q 'make ballots' "$root/README.md" && grep -q 'make ballots' "$root/Makefile" && grep -q -- '--ballots' "$root/data/help.txt" && grep -q 'rec.alt_max' "$root/data/limits.txt" && ok "README, Makefile, --help and data/limits.txt describe the secret ballot (make ballots, rec.alt_max)" || bad "docs for ballots"
+grep -q 'make ballots' "$root/docs/MANUAL.md" && grep -q 'make ballots' "$root/Makefile" && grep -q -- '--ballots' "$root/data/help.txt" && grep -q 'rec.alt_max' "$root/data/limits.txt" && ok "README, Makefile, --help and data/limits.txt describe the secret ballot (make ballots, rec.alt_max)" || bad "docs for ballots"
 rm -rf "$w/rq/q0"; mkdir -p "$w/rq/q0/bin" "$w/rq/q0/h"; cp "$bin" "$w/rq/q0/bin/"; cp -r "$idata" "$w/rq/q0/data"
 sed -i 's/^govern.enabled = .*/govern.enabled = 1/; s/^trial.enabled = .*/trial.enabled = 0/; s/^rec.quality = .*/rec.quality = 0/' "$w/rq/q0/data/limits.txt"
 ( cd "$w/rq/q0/h" || exit 1; export DIARY_HOME="$w/rq/q0/h"; "$w/rq/q0/bin/diary_sim" --seed 42 --ticks 300 --yes --every 5000 > r1.txt 2>&1; "$w/rq/q0/bin/diary_sim" --more 300 --every 5000 > r2.txt 2>&1 )
 [ "$(grep -c '^S[0-9].* records=1' "$w/rq/q0/h/diaries/sessions.txt")" = 2 ] && ! grep -q 'records=2' "$w/rq/q0/h/diaries/sessions.txt" && [ ! -e "$w/rq/q0/h/diaries/ballots.txt" ] && ok "rec.quality = 0: sessions stay records=1 (the earlier rules), no ballots" || bad "rec.quality = 0"
-grep -q 'rec.quality' "$root/data/limits.txt" && grep -q 'rec.mean_cooldown' "$root/data/limits.txt" && grep -q 'records=2' "$root/README.md" && grep -q 'records=2' "$root/data/help.txt" && ok "README, --help and data/limits.txt describe records=2, rec.quality and rec.mean_cooldown" || bad "docs for records=2"
+grep -q 'rec.quality' "$root/data/limits.txt" && grep -q 'rec.mean_cooldown' "$root/data/limits.txt" && grep -q 'records=2' "$root/docs/MANUAL.md" && grep -q 'records=2' "$root/data/help.txt" && ok "README, --help and data/limits.txt describe records=2, rec.quality and rec.mean_cooldown" || bad "docs for records=2"
 
 echo "== 48. console: short form by default (no markers, no pointer), run_report.txt complete, run_log.txt entries, VERBOSE=1 = the old output, make report, make runlog =="
 rm -rf "$w/sh"; mkdir -p "$w/sh/bin"; cp "$bin" "$w/sh/bin/"; cp -r "$root/data" "$w/sh/data"
@@ -1621,7 +1621,7 @@ dn=$(grep -c ' DRIFT$' "$w/sh/dr/save/run_log.txt")
   && grep -q '^reason: .*sessions.txt S1' "$w/sh/dr/save/run_log.txt" && grep -q '^@@TRACE build=.* result=DRIFT$' "$w/sh/dr/save/run_log.txt" && ! grep -q '^@@' "$w/sh/dr/c.txt" && ok "a DRIFT stop appends a time stamped DRIFT entry (reason, build, debug.txt path) to run_log.txt; the earlier entries stay; nothing technical on the console" || bad "DRIFT entry ($dn)"
 anom=$(head -1 save/run_report.txt | sed -E 's/.* anomalies=([^ ]*) .*/\1/')
 [ "$anom" != none ] && echo "$anom" | grep -Eq '^[0-9]+\[(energy<25|mood<-50|warnings|export-failed)' && ok "anomalies are listed as information ($anom): energy below 25, mood below -50, warnings, a failed export" || bad "anomalies ($anom)"
-grep -q 'make runlog' "$root/Makefile" && grep -q -- '--runlog' "$root/data/help.txt" && grep -q 'run_log.txt' "$root/README.md" && grep -q 'report.log_keep' "$root/data/limits.txt" && grep -q 'make report' "$root/Makefile" && grep -q 'VERBOSE' "$root/Makefile" && grep -q -- '--verbose' "$root/data/help.txt" && grep -q -- '--report' "$root/data/help.txt" && grep -q '@@TRACE' "$root/README.md" && grep -q 'report.warn_energy' "$root/data/limits.txt" && ok "README, Makefile, --help and data/limits.txt describe the short console, VERBOSE=1, make report and the marker" || bad "docs for the report"
+grep -q 'make runlog' "$root/Makefile" && grep -q -- '--runlog' "$root/data/help.txt" && grep -q 'run_log.txt' "$root/docs/MANUAL.md" && grep -q 'report.log_keep' "$root/data/limits.txt" && grep -q 'make report' "$root/Makefile" && grep -q 'VERBOSE' "$root/Makefile" && grep -q -- '--verbose' "$root/data/help.txt" && grep -q -- '--report' "$root/data/help.txt" && grep -q '@@TRACE' "$root/docs/MANUAL.md" && grep -q 'report.warn_energy' "$root/data/limits.txt" && ok "README, Makefile, --help and data/limits.txt describe the short console, VERBOSE=1, make report and the marker" || bad "docs for the report"
 
 echo "== 49. make night (--continuous): sessions back to back, q, limits, DRIFT; trend.txt; make share =="
 rm -rf "$w/nt"; mkdir -p "$w/nt/bin"; cp "$bin" "$w/nt/bin/"; cp -r "$root/data" "$w/nt/data"
@@ -1791,7 +1791,7 @@ if [ -n "$sf" ]; then
   [ "$miss" = 0 ] && [ "$sz" -lt 400000 ] && ! ls "$w/nt/x" | grep -qi 'ballot\|diaries\|jsonl' && ! grep -qE '^B[0-9]+ ' "$w/nt/x"/* && grep -q "$sf" share.txt && grep -q "$sz bytes" share.txt \
     && ok "make share: ONE archive ($sz bytes) with trend, run_log, run_report(+prev), summary, player_reports, dictionary, divergence; no diaries, no ballots; path and size printed" || bad "share contents ($miss $sz: $have)"
 else bad "share: no archive ($(cat share.txt))"; fi
-grep -q 'make night' "$root/Makefile" && grep -q 'make trend' "$root/Makefile" && grep -q 'make share' "$root/Makefile" && grep -q -- '--continuous' "$root/data/help.txt" && grep -q -- '--trend' "$root/data/help.txt" && grep -q 'make night' "$root/README.md" && grep -q 'trend.txt' "$root/README.md" && grep -q 'make share' "$root/README.md" \
+grep -q 'make night' "$root/Makefile" && grep -q 'make trend' "$root/Makefile" && grep -q 'make share' "$root/Makefile" && grep -q -- '--continuous' "$root/data/help.txt" && grep -q -- '--trend' "$root/data/help.txt" && grep -q 'make night' "$root/docs/MANUAL.md" && grep -q 'trend.txt' "$root/docs/MANUAL.md" && grep -q 'make share' "$root/docs/MANUAL.md" \
   && grep -q 'night.max_hours' "$root/data/limits.txt" && grep -q 'report.trend_keep' "$root/data/limits.txt" && ok "README, Makefile, --help and data/limits.txt describe make night, make trend and make share" || bad "docs for night"
 # ---- B1: the voices of the wesen under the night header (Sim_Voice, data/voices.txt): display only, deterministic, <= 150 characters ----
 vh="$w/nt/vh"; env -u DIARY_VERBOSE "$nb" --home "$vh" --seed 42 --ticks 3000 --yes --every 100000 > /dev/null 2>&1
@@ -1842,7 +1842,7 @@ PY
   vr=$(echo "$vfr" | sed -n 's/^ROWS=//p'); vw=$(echo "$vfr" | sed -n 's/^WIDE=//p'); vv=$(echo "$vfr" | sed -n 's/^VOICES=//p')
   [ "${vr:-99}" -le 24 ] && [ "${vw:-1}" = 0 ] && [ "${vv:-0}" -ge 1 ] && ok "on a terminal the header shows the wesen messages ($vv name(s) shown), every line <= 79 columns, the screen $vr rows (<= 24)" || bad "voices on a terminal ($vfr)"
 else ok "voices on a terminal: skipped (no python3 for a pseudo terminal)"; fi
-grep -q 'voice.refresh_seconds' "$root/data/limits.txt" && grep -q 'voice.max_chars' "$root/data/limits.txt" && grep -q -- '--voices' "$root/data/help.txt" && grep -q 'make voices' "$root/Makefile" && grep -q 'voice_log.txt' "$root/README.md" \
+grep -q 'voice.refresh_seconds' "$root/data/limits.txt" && grep -q 'voice.max_chars' "$root/data/limits.txt" && grep -q -- '--voices' "$root/data/help.txt" && grep -q 'make voices' "$root/Makefile" && grep -q 'voice_log.txt' "$root/docs/MANUAL.md" \
   && ok "README, Makefile, --help and data/limits.txt describe the voices (voice.*, make voices, voice_log.txt)" || bad "voices docs"
 # ---- B2: the chat (Sim_Chat, data/chat.txt, diaries/chat.txt): record-first, replay-verified, never changes the simulation ----
 cscript="$w/nt/chat_script.txt"
@@ -1947,8 +1947,8 @@ PY
   grep -q ' text=@aq$' "$w/nt/po/diaries/chat.txt" && grep -q 'text="aq" fits\|text=no one is called "aq"' "$w/nt/po/diaries/chat.txt" && [ "$(pf BACK)" = "(True, True)" ] \
     && ok "q inside a line is text (@aq was sent, not a stop), Ctrl-C ends the run and the terminal is put back" || bad "q inside a line ($ptr)"
 else ok "chat on a terminal: skipped (no python3 for a pseudo terminal)"; fi
-grep -q 'make chat' "$root/Makefile" && grep -q 'make chatlog' "$root/Makefile" && grep -q -- '--chat' "$root/data/help.txt" && grep -q -- '--chatlog' "$root/data/help.txt" && grep -q 'chat.session_ticks' "$root/data/limits.txt" && grep -q 'diaries/chat.txt' "$root/README.md" \
-  && grep -q '18000 .. 18499' "$root/docs/LEARN.md" && grep -q 'stty sane' "$root/README.md" && ok "README, Makefile, --help, data/limits.txt and docs/LEARN.md (salts 18000 .. 18499) describe the chat" || bad "chat docs"
+grep -q 'make chat' "$root/Makefile" && grep -q 'make chatlog' "$root/Makefile" && grep -q -- '--chat' "$root/data/help.txt" && grep -q -- '--chatlog' "$root/data/help.txt" && grep -q 'chat.session_ticks' "$root/data/limits.txt" && grep -q 'diaries/chat.txt' "$root/docs/MANUAL.md" \
+  && grep -q '18000 .. 18499' "$root/docs/LEARN.md" && grep -q 'stty sane' "$root/docs/MANUAL.md" && ok "README, Makefile, --help, data/limits.txt and docs/LEARN.md (salts 18000 .. 18499) describe the chat" || bad "chat docs"
 echo "== 50. make wordstat (--wordstat): the vocabulary report, read-only; also in make share =="
 cd "$w/nt" || exit 1
 ws="$w/nt/ws"; rm -rf "$ws"; cp -r "$vh" "$ws"
@@ -1991,8 +1991,8 @@ ngot=$(row 'announcements of all kinds')
 [ "$dgot" = "$dexp" ] && [ "$agot" = "$aexp" ] && [ "$ngot" = "$nexp" ] && grep -q '^Dictionary (diaries/dictionary.txt' wsr.txt && grep -q 'only a dictionary entry' wsr.txt \
   && ok "--wordstat: dictionary figures equal an independent count (decided/agreed/rejected/announced $dgot; announcements of all kinds $ngot); the agreed row counts same-text coincidences only ($agot)" \
   || bad "wordstat dictionary ('$dgot' vs '$dexp', same text $agot vs $aexp, announcements $ngot vs $nexp)"
-grep -q 'make wordstat' "$root/Makefile" && grep -q '^wordstat: all' "$root/Makefile" && grep -q -- '--wordstat' "$root/data/help.txt" && grep -q 'make wordstat' "$root/README.md" && grep -q 'wordstat.stem_min' "$root/data/limits.txt" && grep -q 'Condensing the vocabulary' "$root/docs/LEARN.md" \
-  && grep -q 'Why the dictionary and the vocabulary differ' "$root/docs/EVOLVE.md" && grep -q '20000 .. 20999' "$root/docs/LEARN.md" && grep -q '20000 .. 20999' "$root/docs/PORTALS.md" && grep -q 'docs/EVOLVE.md' "$root/README.md" && ! grep -q '—' "$root/docs/EVOLVE.md" \
+grep -q 'make wordstat' "$root/Makefile" && grep -q '^wordstat: all' "$root/Makefile" && grep -q -- '--wordstat' "$root/data/help.txt" && grep -q 'make wordstat' "$root/docs/MANUAL.md" && grep -q 'wordstat.stem_min' "$root/data/limits.txt" && grep -q 'Condensing the vocabulary' "$root/docs/LEARN.md" \
+  && grep -q 'Why the dictionary and the vocabulary differ' "$root/docs/EVOLVE.md" && grep -q '20000 .. 20999' "$root/docs/LEARN.md" && grep -q '20000 .. 20999' "$root/docs/PORTALS.md" && grep -q 'docs/EVOLVE.md' "$root/docs/MANUAL.md" && ! grep -q '—' "$root/docs/EVOLVE.md" \
   && ok "README, Makefile, --help, data/limits.txt and docs/LEARN.md describe the vocabulary report; docs/EVOLVE.md (salts 20000 .. 20999 noted in LEARN.md and PORTALS.md) is in the README" || bad "wordstat docs"
 echo "== 51. symbols=1: chess moves stay symbols of the board, they are no longer minted, learned or taught as words =="
 cd "$w/nt" || exit 1
@@ -2024,7 +2024,7 @@ env -u DIARY_VERBOSE "$nb" --wordstat --home "$w/nt/sy_new" > sy_ws1.txt 2>&1; e
 sw=$(awk '/words learned since then/ { print $NF; exit }' sy_ws1.txt); swt=$(awk '/of those, chess or number strings/ { print $NF; exit }' sy_ws1.txt)
 grep -q '^Chess strings as symbols' sy_ws1.txt && grep -q 'first symbols=1 session: S2 from tick 3000' sy_ws1.txt && [ "$swt" = 0 ] && [ "${sw:-0}" -gt 100 ] && grep -q 'no symbols=1 session yet' sy_ws0.txt && [ "$(awk 'length > 79' sy_ws1.txt | wc -l)" = 0 ] \
   && ok "--wordstat: symbols section: since the first symbols=1 session $sw words were learned and $swt of them are chess or number strings; the control save says there is no symbols=1 session" || bad "wordstat symbols ($sw $swt)"
-grep -q 'symbols=1' "$root/README.md" && grep -q 'symbols.enabled' "$root/data/limits.txt" && grep -q 'symbols=1' "$root/data/help.txt" && grep -q 'symbols=1' "$root/docs/EVOLVE.md" \
+grep -q 'symbols=1' "$root/docs/MANUAL.md" && grep -q 'symbols.enabled' "$root/data/limits.txt" && grep -q 'symbols=1' "$root/data/help.txt" && grep -q 'symbols=1' "$root/docs/EVOLVE.md" \
   && ok "README, --help, data/limits.txt and docs/EVOLVE.md describe symbols=1" || bad "symbols docs"
 echo "== 52. make evolve (--evolve) and make active (--active): the evolution preview, read-only =="
 cd "$w/nt" || exit 1
@@ -2064,7 +2064,7 @@ ns=$(grep -c '^S[0-9]' "$ev/diaries/sessions.txt")
 rm -rf "$w/nt/emp"; mkdir -p "$w/nt/emp"; env -u DIARY_VERBOSE "$nb" --evolve --home "$w/nt/emp" > eme.txt 2>&1; rcm=$?
 [ "$rcm" = 2 ] && grep -q 'no word lists yet' eme.txt && [ -z "$(find "$w/nt/emp" -name 'words.txt')" ] \
   && ok "--evolve on a folder without word lists: one clear line, exit 2, nothing created" || bad "evolve empty ($rcm: $(head -c 100 eme.txt))"
-grep -q 'make evolve' "$root/Makefile" && grep -q '^evolve: all' "$root/Makefile" && grep -q '^active: all' "$root/Makefile" && grep -q -- '--evolve' "$root/data/help.txt" && grep -q -- '--active' "$root/data/help.txt" && grep -q 'make evolve' "$root/README.md" && grep -q 'evolve.cap' "$root/data/limits.txt" && grep -q 'make evolve' "$root/docs/EVOLVE.md" \
+grep -q 'make evolve' "$root/Makefile" && grep -q '^evolve: all' "$root/Makefile" && grep -q '^active: all' "$root/Makefile" && grep -q -- '--evolve' "$root/data/help.txt" && grep -q -- '--active' "$root/data/help.txt" && grep -q 'make evolve' "$root/docs/MANUAL.md" && grep -q 'evolve.cap' "$root/data/limits.txt" && grep -q 'make evolve' "$root/docs/EVOLVE.md" \
   && ok "README, Makefile, --help, data/limits.txt and docs/EVOLVE.md describe make evolve and make active" || bad "evolve docs"
 echo "== 53. active=1: dormant vocabulary, wake on use, diaries/active.txt (Sim_Active, docs/EVOLVE.md 13) =="
 cd "$w/nt" || exit 1
@@ -2161,7 +2161,7 @@ env -u DIARY_VERBOSE "$nb" --active --home "$w/nt/ac_new" > aca.txt 2>&1; rca=$?
 env -u DIARY_VERBOSE "$nb" --active --home "$w/nt/ac_ctl" > acb.txt 2>&1
 [ "$rca" = 0 ] && grep -q 'diaries/active.txt' aca.txt && grep -q 'active words' aca.txt && grep -q 'Active vocabulary preview' acb.txt && [ "$(awk 'length > 79' aca.txt acb.txt | wc -l)" = 0 ] \
   && ok "make active: the real state on the active=1 save (diaries/active.txt), the would-be preview on the control; every line <= 79 columns" || bad "active report ($rca)"
-grep -q 'active=1' "$root/README.md" && grep -q 'active.enabled' "$root/data/limits.txt" && grep -q -- '--active' "$root/data/help.txt" && grep -q 'active=1' "$root/docs/EVOLVE.md" && grep -q 'sim_active.ads' "$root/Makefile" \
+grep -q 'active=1' "$root/docs/MANUAL.md" && grep -q 'active.enabled' "$root/data/limits.txt" && grep -q -- '--active' "$root/data/help.txt" && grep -q 'active=1' "$root/docs/EVOLVE.md" && grep -q 'sim_active.ads' "$root/Makefile" \
   && ok "README, --help, data/limits.txt, docs/EVOLVE.md and the Makefile describe active=1" || bad "active docs"
 echo "== 54. make wordstat on an active=1/2 save: the active words only (kinds, most used, themes) =="
 cd "$w/nt" || exit 1
@@ -2241,7 +2241,7 @@ fr_col=$(awk '/^ +asked/ { on = 1; next } on && NF == 8 { s += $5 } /^$/ { on = 
   && ok "--frustration: $1 sessions, $2 petitions, $3 refused (column and conclusion), worst score $4 and MiniMax $5 equal an independent count; player load listed; every line <= 79 columns" || bad "frustration counts ($rcf '$fr_head' '$fr_ref' '$fr_col' '$fr_w' '$fr_m' / $fr_ind)"
 [ "$sum0" = "$sum1" ] && cmp -s fr1.txt fr2.txt && [ "$rce" = 2 ] && grep -q 'no sessions' fr3.txt && grep -q 'grant rate is not' fr1.txt \
   && ok "--frustration is read-only (the folder checksum is unchanged), the same twice, exit 2 on an empty folder, says the grant rate is not changed" || bad "frustration read-only ($rce)"
-grep -q 'make frustration' "$root/README.md" && grep -q -- '--frustration' "$root/data/help.txt" && grep -q '^frustration:' "$root/Makefile" && grep -q 'frustration.refuse_weight' "$root/data/limits.txt" \
+grep -q 'make frustration' "$root/docs/MANUAL.md" && grep -q -- '--frustration' "$root/data/help.txt" && grep -q '^frustration:' "$root/Makefile" && grep -q 'frustration.refuse_weight' "$root/data/limits.txt" \
   && [ -f "$root/data/frustration.txt" ] && ok "README, --help, the Makefile, data/limits.txt and data/frustration.txt describe make frustration" || bad "frustration docs"
 cd "$w" || exit 1
 
@@ -2310,7 +2310,7 @@ ms=$(mint "$w/nt/a2"); mf=$(mint "$w/nt/a2f")
 env -u DIARY_VERBOSE "$nb" --active --home "$w/nt/a2" > a2a.txt 2>&1
 grep -q '^Active vocabulary (active=2;' a2a.txt && grep -q '^Numbers of the first active=1 session' a2a.txt && grep -q '^Numbers of the first active=2 session (floor 300, cap 500' a2a.txt \
   && grep -q 'at the cap (mint-slow next)\|at floor or above (mint-slow next)' a2a.txt && [ "$(awk 'length > 79' a2a.txt | wc -l)" = 0 ] \
-  && grep -q 'active=2' "$root/README.md" && grep -q 'active.floor' "$root/data/limits.txt" && grep -q 'active=2' "$root/data/help.txt" && grep -q '20870' "$root/docs/PORTALS.md" && grep -q 'active=2' "$root/docs/LEARN.md" \
+  && grep -q 'active=2' "$root/docs/MANUAL.md" && grep -q 'active.floor' "$root/data/limits.txt" && grep -q 'active=2' "$root/data/help.txt" && grep -q '20870' "$root/docs/PORTALS.md" && grep -q 'active=2' "$root/docs/LEARN.md" \
   && ok "make active on the active=2 save: level 2, both params lines (floor 300, cap 500), who is at the cap; README, --help, limits.txt, EVOLVE.md, LEARN.md and PORTALS.md (salts 20870 .. 20873) describe active=2" || bad "active=2 report and docs"
 cd "$w" || exit 1
 
@@ -2326,7 +2326,7 @@ tl() { grep -v '^make\(\[[0-9]*\]\)\?: ' "$1" | tail -n 1; }
   && [ "$rcm2" = 0 ] && tl mt2.txt | grep -Eq '^make frustration wall time: ' && ! grep -q '^bin/diary_sim' mt2.txt \
   && ok "make wordstat / make -s frustration: the command line first (not with -s), the report, then 'make <target> wall time: XmYYs (Ns)' last" || bad "make wall time ($rcm $rcm2)"
 [ "$rcm3" != 0 ] && tl mt3.txt | grep -Eq '^make verify wall time: ' && grep -q 'differs from the replay' mt3.txt && [ "$rcm4" != 0 ] && tl mt4.txt | grep -Eq '^make frustration wall time: ' \
-  && [ "$(grep -c '^	$(TIMED) ' "$root/Makefile")" -ge 40 ] && grep -q 'wall time' "$root/README.md" \
+  && [ "$(grep -c '^	$(TIMED) ' "$root/Makefile")" -ge 40 ] && grep -q 'wall time' "$root/docs/MANUAL.md" \
   && ok "a failing command keeps its exit status (make verify on a tampered save: $rcm3, make frustration on an empty folder: $rcm4) and still prints the wall time; the Makefile times $(grep -c '^	$(TIMED) ' "$root/Makefile") recipe lines; README says so" || bad "make wall time on failure ($rcm3 $rcm4)"
 rm -rf "$w/nt/ck"; cp -r "$w/nt/a2" "$w/nt/ck"; ckt=$(grep -h '^S' "$w/nt/ck/diaries/sessions.txt" | tail -1 | sed 's/.* start=\([0-9]*\) .* len=\([0-9]*\) .*/\1 \2/' | awk '{ print $1 + $2 }'); ckn=$(grep -c '^S' "$w/nt/ck/diaries/sessions.txt")
 DIARY_HOME="$w/nt/ck" make -C "$root" checkin CHECKIN_SESSIONS=1 CHECKIN_TICKS=60 > ck.txt 2>&1 < /dev/null; rck=$?
@@ -2341,7 +2341,7 @@ walls=$(grep -E '^make [a-z]+ wall time: [0-9]+m[0-5][0-9]s \([0-9]+s\)$' ck.txt
 rm -rf "$w/nt/ck3"; cp -r "$w/nt/a2" "$w/nt/ck3"; rm -f "$w/nt/ck3/state.ckpt"
 ( DIARY_TEST_REPLAY_MS=20 env -u DIARY_VERBOSE "$nb" --home "$w/nt/ck3" --continuous --session-ticks 60 --max-sessions 1 > ck3.txt 2>&1 < /dev/null & p=$!
   for _ in $(seq 300); do grep -q '^replay: checkpoint missing - [0-9]* ticks replayed$' ck3.txt && break; sleep 0.1; done; kill -TERM $p; wait $p )
-grep -q '^replay: checkpoint missing - [0-9]* ticks replayed$' ck3.txt && grep -q '^| replay not finished: no new session ran' ck3.txt && ! grep -q '^replay done' ck3.txt && grep -q 'make checkin' "$root/README.md" && grep -q '^checkin:' "$root/Makefile" && grep -q 'replay done' "$root/data/help.txt" \
+grep -q '^replay: checkpoint missing - [0-9]* ticks replayed$' ck3.txt && grep -q '^| replay not finished: no new session ran' ck3.txt && ! grep -q '^replay done' ck3.txt && grep -q 'make checkin' "$root/docs/MANUAL.md" && grep -q '^checkin:' "$root/Makefile" && grep -q 'replay done' "$root/data/help.txt" \
   && ok "a night stopped during the replay says 'replay not finished: no new session ran' in its box; README, Makefile and --help describe make checkin and the replay line" || bad "replay not finished"
 cd "$w" || exit 1
 
@@ -2471,7 +2471,7 @@ DIARY_HOME="$w/nt/spd" make --no-print-directory -C "$root" ship SHIP_SESSIONS=1
 cp -r "$w/nt/a2" "$w/nt/spw"; sed -i 's/ symstrict=1//' "$w/nt/spw/diaries/sessions.txt"; env -u DIARY_VERBOSE "$nb" --wordstat --home "$w/nt/spw" > spw.txt 2>&1
 [ "$rcc" = 0 ] && sed -n 3p "$w/nt/spc/diary-data/checkin.txt" | grep -q '^VERDICT: PASS$' && grep -q '^new sessions: 1 (s1 to s1)' "$w/nt/spc/diary-data/checkin.txt" \
   && [ "$rcd" != 0 ] && sed -n 3p "$w/nt/spd/checkin.txt" | grep -q '^VERDICT: FAIL:.* night exit 1;.* stop reason drift;' && grep -q '^VERDICT: FAIL' spd.txt \
-  && grep -q 'no symstrict=1 session yet' spw.txt && grep -q 'make ship' "$root/README.md" && grep -q '^# make ship ' "$root/Makefile" && grep -q '^ship: all' "$root/Makefile" \
+  && grep -q 'no symstrict=1 session yet' spw.txt && grep -q 'make ship' "$root/docs/MANUAL.md" && grep -q '^# make ship ' "$root/Makefile" && grep -q '^ship: all' "$root/Makefile" \
   && ok "make ship on a cold start (no save folder): PASS, session 1; on a save that DRIFTs: exit $rcd, VERDICT: FAIL with the reasons; make wordstat without a symstrict=1 session says so; README and the Makefile header describe make ship" || bad "make ship cold / fail ($rcc $rcd)"
 # make night-ship: the overnight form; the same checkin.txt, the same verdict layout; here a tiny time limit, so the reason is max_hours
 rm -rf "$w/nt/spn"; cp -r "$w/nt/a2" "$w/nt/spn"
@@ -2480,7 +2480,7 @@ ckn="$w/nt/spn/checkin.txt"; keys() { sed -n '3,/^wall time: /p' "$1" | grep -v 
 [ "$rcn" = 0 ] && sed -n 1p "$ckn" | grep -q '^diary-sim checkin (make night-ship): attach this ONE file' && sed -n 3p "$ckn" | grep -q '^VERDICT: PASS$' \
   && grep -q '^stop reason: max_hours (the time limit was reached)$' "$ckn" && grep -q '^night: sessions of 30 ticks; max sessions: no limit; one budget of 0.002h$' "$ckn" && grep -q '^budget: 0.002h; stop [0-9:]*, reserve 0m00s; due [0-9:]*, written ' "$ckn" && grep -q '^shared (3 of 4): [0-9]* / 40000 ' "$ckn" && grep -q '^post_secs=[0-9]*$' "$w/nt/spn/ship_stamp.txt" \
   && grep -q '^night: sessions of 60 ticks; max sessions: 1; max hours: 12$' "$ck" && [ "$(keys "$ckn")" = "$(keys "$ck")" ] && grep -qF '== night box == reason=max_hours' "$ckn" && grep -q '^roles (s[0-9]*-s[0-9]*): ' "$ckn" && grep -qF '== early signals: ' "$ckn" \
-  && grep -q '^make night-ship wall time: ' spn.txt && grep -q '^# make night-ship ' "$root/Makefile" && grep -q '^night-ship: all' "$root/Makefile" && grep -q 'make night-ship' "$root/README.md" \
+  && grep -q '^make night-ship wall time: ' spn.txt && grep -q '^# make night-ship ' "$root/Makefile" && grep -q '^night-ship: all' "$root/Makefile" && grep -q 'make night-ship' "$root/docs/MANUAL.md" \
   && ok "make night-ship (no session limit, a tiny time limit): VERDICT: PASS, stop reason max_hours, the same checkin.txt and the same verdict lines as make ship; Makefile and README describe it" || bad "make night-ship ($rcn)"
 # make slice (0.058): make night-ship with the budget in minutes; on the night-ship save it loads the checkpoint that night wrote
 DIARY_HOME="$w/nt/spn" make --no-print-directory -C "$root" slice SLICE_MINUTES=0.15 NIGHT_SHIP_TICKS=30 NIGHT_SHIP_RESERVE=0 > sps.txt 2>&1 < /dev/null; rcs=$?
@@ -2490,7 +2490,7 @@ DIARY_HOME="$w/nt/spn" make --no-print-directory -C "$root" slice SLICE_MINUTES=
   && grep -q '^checkpoint: state.ckpt of tick [0-9][0-9]*, [0-9]* MB: the start loads it if it fits the files$' sps.txt \
   && grep -q '^checkpoint: start loaded t[0-9]* in [0-9.]* s; end t[0-9]* [0-9.]* MB [0-9.]* s$' "$ckn" && grep -q '^checkpoint: start ' sps.txt \
   && grep -q '^slice_post_secs=[0-9]*$' "$w/nt/spn/ship_stamp.txt" && grep -q '^post_secs=[0-9]*$' "$w/nt/spn/ship_stamp.txt" && grep -q '^make slice wall time: ' sps.txt \
-  && grep -q '^slice: all' "$root/Makefile" && grep -q '^# make slice ' "$root/Makefile" && grep -q 'make slice SLICE_MINUTES=10' "$root/README.md" \
+  && grep -q '^slice: all' "$root/Makefile" && grep -q '^# make slice ' "$root/Makefile" && grep -q 'make slice SLICE_MINUTES=10' "$root/docs/MANUAL.md" \
   && ok "make slice SLICE_MINUTES=0.15: the night-ship job with a budget in minutes, VERDICT: PASS, says first that state.ckpt is there, the verdict line 'checkpoint: start loaded ...' (time) and what the end wrote; its own reserve (slice_post_secs) beside post_secs" || bad "make slice ($rcs)"
 cd "$w" || exit 1
 
@@ -2526,7 +2526,7 @@ DIARY_HOME="$w/nt/spd" make --no-print-directory -C "$root" ship SHIP_VERIFY=1 >
   && [ "$rcs" = 0 ] && sed -n 3p sps_ck.txt | grep -q '^VERDICT: PASS$' && grep -q '^verify: skipped ([0-9]* ticks > 10); night end check: ' sps_ck.txt && grep -q '^last full verify: [0-9-]* [0-9:]* ([0-9]* ticks), today$' sps_ck.txt && grep -qF '== make verify (skipped, ' sps_ck.txt \
   && grep -q '^since [0-9-]* [0-9:]*: +0 sessions, spread +0, all 4 +0, overlap +0 pts, top same$' sps_ck.txt && grep -q '^the stamp of the last ship:$' sps_ck.txt \
   && [ "$rcv" != 0 ] && grep -q '^VERDICT: FAIL:.* verify failed;' "$w/nt/spd/checkin.txt" && grep -q '^night: none (reports only)' "$w/nt/spd/checkin.txt" \
-  && grep -q '^SHIP_SESSIONS ?= 0$' "$root/Makefile" && grep -q 'REPORTS ONLY' "$root/Makefile" && grep -q 'make ship.*(by day) runs NO night' "$root/README.md" \
+  && grep -q '^SHIP_SESSIONS ?= 0$' "$root/Makefile" && grep -q 'REPORTS ONLY' "$root/Makefile" && grep -q 'make ship.*(by day) runs NO night' "$root/docs/MANUAL.md" \
   && ok "make ship SHIP_VERIFY_TICKS=10: with the verified checkpoint 0 ticks behind the incremental verify runs (0.060); without it verify skipped (the end check of the last night quoted), still PASS, and the deltas since the last ship (+0 sessions, the same top topic); make ship SHIP_VERIFY=1 on a save that DRIFTs: exit $rcv, VERDICT: FAIL verify failed; Makefile and README say reports only" || bad "make ship verify skip / fail ($rcs $rcv)"
 cd "$w" || exit 1
 
@@ -2586,7 +2586,7 @@ cks "$ck/h" > kh.txt; cks "$ck/u" > ku.txt; ckr "$ck/h" --verify > hv.txt 2>&1; 
 [ "$(cat h1rc.txt)" = rc=130 ] && [ -n "$hk" ] && [ "$hk" -gt $((n0 + 100)) ] && [ "$hk" -lt $((n0 + 400)) ] && grep -q "^start: checkpoint of tick $hk loaded (+0 ticks replayed)\$" h2.txt && [ $rch = 0 ] \
   && [ "$(wc -l < "$ck/h/diaries/ada.jsonl")" = $((n0 + 400)) ] && cmp -s kh.txt ku.txt && [ $rchv = 0 ] && grep -q '^verify: checkpoint of tick [0-9]* = the replayed state' hv.txt \
   && ok "SIGHUP inside a session (tick $hk of $((n0 + 1))..$((n0 + 400))): exit 130 and the checkpoint of that tick; the bare rerun loads it and finishes the session; every record file equals the uninterrupted run; verify OK" || bad "SIGHUP then resume ($(cat h1rc.txt) $hk $rch $rchv)"
-grep -q 'state.ckpt' "$root/README.md" && grep -q -- '--replay' "$root/data/help.txt" && grep -q 'make slice' "$root/README.md" && grep -q '^slice:' "$root/Makefile" && grep -q '^SLICE_MINUTES ?= 20$' "$root/Makefile" \
+grep -q 'state.ckpt' "$root/docs/MANUAL.md" && grep -q -- '--replay' "$root/data/help.txt" && grep -q 'make slice' "$root/docs/MANUAL.md" && grep -q '^slice:' "$root/Makefile" && grep -q '^SLICE_MINUTES ?= 20$' "$root/Makefile" \
   && grep -q 'sim_ckpt.ads sim_ckpt.adb' "$root/Makefile" && ok "README, --help and the Makefile describe the checkpoint, --replay and make slice (SLICE_MINUTES ?= 20)" || bad "checkpoint docs"
 cd "$w" || exit 1
 
@@ -2687,7 +2687,7 @@ fmt=$(sed -n 's/^ *Ckpt_Format : constant := \([0-9]*\);.*/\1/p' "$root/diary_si
   && ok "layout guard: PASS on the tree (ckpt_layout: $fmt in docs/CHECKPOINT.md); FAIL 'bump Ckpt_Format' for a field more in a State_IO, a component more in a streamed record (State), another array bound (Max_Topics); spacing, comments and other code: PASS; a bumped format not recorded: FAIL 'record the line'" \
   || bad "layout guard ($rg0 $rg1 $rg2 $rg3 $rg4 $rg5: $(head -c 200 g0.txt))"
 grep -q 'state layout changed' "$root/docs/CHECKPOINT.md" && grep -q 'data changed since the checkpoint' "$root/docs/CHECKPOINT.md" && grep -q 'last full verify' "$root/docs/CHECKPOINT.md" \
-  && grep -q 'docs/CHECKPOINT.md' "$root/README.md" && grep -q 'fresh state.ckpt' "$root/data/help.txt" && grep -q 'last full verify' "$root/scripts/ship.sh" \
+  && grep -q 'docs/CHECKPOINT.md' "$root/docs/MANUAL.md" && grep -q 'fresh state.ckpt' "$root/data/help.txt" && grep -q 'last full verify' "$root/scripts/ship.sh" \
   && ok "docs/CHECKPOINT.md (what invalidates, data/ reasoning, the guard, weekly verify), README, --help and ship.sh describe build 0.059" || bad "0.059 docs"
 cd "$w" || exit 1
 
@@ -2773,7 +2773,7 @@ DIARY_HOME="$s7" make --no-print-directory -C "$root" slice SLICE_MINUTES=0.4 NI
   && ! grep -q 'Broken pipe' sh1.txt sh2.txt sl.txt "$w"/nt/sp*.txt 2>/dev/null && ! grep -n '| *head -n *1' "$root/scripts/ship.sh" | grep -v '^[0-9]*:#' | grep -q . \
   && ok "make slice without a checkpoint on a 0.4-minute budget: 'replay estimate' and 'the budget cannot hold: replay first (~N min), then sessions; checkin.txt late by ~M min' (screen, run_log.txt, checkin.txt budget: lines), then sessions; reserve 6 s = a quarter of the budget although the reports took 9117 s (post_secs ignored); 'slice run' on the screen and in the box; no 'Broken pipe' in any make ship / slice / night-ship output; ship.sh has no 'head -n 1' after a writer" \
   || bad "budget / reserve / label / broken pipe ($rcs): $(grep -m 2 -e '^budget' -e 'Broken' sl.txt)"
-grep -q 'state.verified.ckpt' "$root/docs/CHECKPOINT.md" && grep -q 'verify-full due' "$root/docs/CHECKPOINT.md" && grep -q 'old windows' "$root/docs/CHECKPOINT.md" && grep -q 'Build 0.060' "$root/README.md" \
+grep -q 'state.verified.ckpt' "$root/docs/CHECKPOINT.md" && grep -q 'verify-full due' "$root/docs/CHECKPOINT.md" && grep -q 'old windows' "$root/docs/CHECKPOINT.md" && grep -q 'Build 0.060' "$root/CHANGELOG.md" \
   && grep -q -- '--verify-full' "$root/data/help.txt" && grep -q -- '--run-label' "$root/data/help.txt" && grep -q 'reports phase' "$root/scripts/ship.sh" \
   && ok "docs/CHECKPOINT.md (incremental verify, the due rules, the old-window proposal), README (build 0.060), --help and ship.sh describe build 0.060" || bad "0.060 docs"
 cd "$w" || exit 1
@@ -2859,7 +2859,7 @@ sumr=$(sed -n '/^-----/,$p' sh8.txt | wc -l | tr -d ' ')
   && ! grep -v '^ *--' "$root/sim_carry.adb" "$root/sim_carry.ads" | grep -q -e 'mod 4' -e '1 \.\. 4' -e 'range 1 \.\. 4' \
   && ok "the carry line: '$(grep '^carry:' sh8.txt)' (summary $sumr lines) and the full line in checkin.txt; Sim_Carry has no fixed wesen count" \
   || bad "carry line ($rcs, $sumr lines): $(grep -m 1 '^carry' sh8.txt)"
-grep -q 'Build 0.061' "$root/README.md" && grep -q 'carry=1' "$root/data/help.txt" && grep -q 'Format 3' "$root/docs/CHECKPOINT.md" && grep -q '^carry.relief_energy = 20$' "$root/data/limits.txt" \
+grep -q 'Build 0.061' "$root/CHANGELOG.md" && grep -q 'carry=1' "$root/data/help.txt" && grep -q 'Format 3' "$root/docs/CHECKPOINT.md" && grep -q '^carry.relief_energy = 20$' "$root/data/limits.txt" \
   && ok "README (build 0.061), --help, docs/CHECKPOINT.md (format 3) and data/limits.txt (carry.*) describe word carrying" || bad "0.061 docs"
 cd "$w" || exit 1
 
@@ -2932,7 +2932,7 @@ sumr=$(sed -n '/^-----/,$p' sh9.txt | wc -l | tr -d ' ')
   && grep -q '^carry (s[0-9]*-s[0-9]*): .*; words per lesson: out [0-9.]* ([0-9]* words), back [0-9.]* ([0-9]* words) in [0-9]* exchanges .*(per wesen: ' "$c9/both/save/checkin.txt" \
   && ok "carry=2 + moodrest=1: verify-full = the checkpoint byte for byte; the next start loads format 4 with +0 ticks; ship: '$(grep '^carry:' sh9.txt)', '$(grep '^mood:' sh9.txt)' (summary $sumr lines); mood stats and the mood goal in checkin.txt" \
   || bad "0.062 verify / reload / ship ($rvf $rcs $sumr): $(grep -m 1 -e '^start' b3.txt) $(grep -m 2 -e '^carry:' -e '^mood:' sh9.txt | tr '\n' ' ')"
-grep -q 'Build 0.062' "$root/README.md" && grep -q 'carry=2' "$root/data/help.txt" && grep -q 'moodrest=1' "$root/data/help.txt" && grep -q 'ckpt061' "$root/docs/CHECKPOINT.md" \
+grep -q 'Build 0.062' "$root/CHANGELOG.md" && grep -q 'carry=2' "$root/data/help.txt" && grep -q 'moodrest=1' "$root/data/help.txt" && grep -q 'ckpt061' "$root/docs/CHECKPOINT.md" \
   && grep -q '^moodrest.band_lo = 60$' "$root/data/limits.txt" && grep -q '^carry.words_cap = 5$' "$root/data/limits.txt" && grep -q 'moodrest' "$root/docs/EVOLVE.md" \
   && ok "README (build 0.062), --help, docs/CHECKPOINT.md (ckpt061, no format change), docs/EVOLVE.md and data/limits.txt (moodrest.*, carry.words_*) describe 0.062" || bad "0.062 docs"
 cd "$w" || exit 1
@@ -2963,7 +2963,7 @@ ra m2 --verify-full > vf.txt 2>&1; rvf=$?; ra m2 --continuous --session-ticks 30
   && grep -q '^S7 .* moodrest=2\( \|$\)' "$ca/m2/save/diaries/sessions.txt" \
   && ok "moodrest=2: the 10th-90th percentile spread summed over the wesen $s1 (moodrest=1) -> $s2 points, $h2 of 2400 ticks at +95 or more; verify-full = the checkpoint byte for byte; the next start loads format 4 with +0 ticks and keeps moodrest=2" \
   || bad "moodrest=2 spread / verify ($s1 -> $s2, >=95 $h2, verify $rvf): $(grep -m 1 '^start' m3.txt)"
-grep -q 'Build 0.063' "$root/README.md" && grep -q 'moodrest=2' "$root/data/help.txt" && grep -q 'moodrest=2' "$root/docs/EVOLVE.md" && grep -q '^moodrest.pull_bp = 15$' "$root/data/limits.txt" \
+grep -q 'Build 0.063' "$root/CHANGELOG.md" && grep -q 'moodrest=2' "$root/data/help.txt" && grep -q 'moodrest=2' "$root/docs/EVOLVE.md" && grep -q '^moodrest.pull_bp = 15$' "$root/data/limits.txt" \
   && grep -q '^moodrest.enabled = 2$' "$root/data/limits.txt" && grep -q 'moodrest=2' "$root/docs/CHECKPOINT.md" \
   && ok "README (build 0.063), --help, docs/EVOLVE.md, docs/CHECKPOINT.md and data/limits.txt (moodrest.enabled = 2, pull_bp) describe moodrest=2" || bad "0.063 docs"
 cd "$w" || exit 1
@@ -3048,7 +3048,7 @@ set -- $mcs
 [ "$(grep -c '^M S[1-5] t=[0-9]* ' "$cb/on/save/moodcause.txt")" = 5 ] && [ "$1" = 16 ] && [ "$2" = 0 ] && cmp -s <(grep -v '^M ' "$cb/off/save/moodcause.txt" | head -1) <(head -1 "$cb/on/save/moodcause.txt") \
   && ok "moodcause.txt: one line per new session (S1-S5); for 4 wesen x 4 sessions the seven causes add up to the change of the end mood exactly; written with alb off too (report only)" \
   || bad "mood causes ($mcs)"
-grep -q 'Build 0.064' "$root/README.md" && grep -q 'alb=1' "$root/docs/EVOLVE.md" && grep -q 'albanian' "$root/docs/CHECKPOINT.md" && grep -q '^albanian.enabled = 1$' "$root/data/limits.txt" \
+grep -q 'Build 0.064' "$root/CHANGELOG.md" && grep -q 'alb=1' "$root/docs/EVOLVE.md" && grep -q 'albanian' "$root/docs/CHECKPOINT.md" && grep -q '^albanian.enabled = 1$' "$root/data/limits.txt" \
   && grep -q 'alb=1' "$root/data/help.txt" && grep -q 'CC BY-SA 4.0' "$root/data/CREDITS-albanian.txt" && grep -q 'MAINTAINER-ONLY' "$root/scripts/make_albanian_data.py" \
   && ok "README (build 0.064), --help, docs/EVOLVE.md, docs/CHECKPOINT.md, data/limits.txt (albanian.*), data/CREDITS-albanian.txt and the maintainer script describe 0.064" || bad "0.064 docs"
 cd "$w" || exit 1
@@ -3106,7 +3106,7 @@ n2=$(grep -c '^S[0-9]' "$c69/nf/save/diaries/sessions.txt")
   && grep -q 'NIGHT_SHIP_FULL' "$root/Makefile" && grep -q "trap '' HUP" "$root/scripts/ship.sh" \
   && ok "NIGHT_SHIP_FULL=1: the full verify first inside the budget (verify_stamp.txt), then sessions ($n0 -> $n1); after a tampered diary: FAILED, no sessions, VERDICT FAIL, checkin.txt written" \
   || bad "NIGHT_SHIP_FULL=1 ($rn1 $ok1 $rn2 $n0 $n1 $n2): $(grep -e '^VERDICT' -e '^budget: full' "$c69/nf/save/checkin.txt" | tr '\n' ' ')"
-grep -q 'Build 0.065' "$root/README.md" && grep -q 'NIGHT_SHIP_FULL' "$root/README.md" && grep -q 'relief=1' "$root/docs/EVOLVE.md" && grep -q '^relief.enabled = 1$' "$root/data/limits.txt" \
+grep -q 'Build 0.065' "$root/CHANGELOG.md" && grep -q 'NIGHT_SHIP_FULL' "$root/CHANGELOG.md" && grep -q 'relief=1' "$root/docs/EVOLVE.md" && grep -q '^relief.enabled = 1$' "$root/data/limits.txt" \
   && grep -q 'relief=1' "$root/data/help.txt" && grep -q 'v=2' "$root/docs/EVOLVE.md" \
   && ok "README (build 0.065, NIGHT_SHIP_FULL), --help, docs/EVOLVE.md (relief=1, moodcause v=2), data/limits.txt (relief.enabled)" || bad "0.065 docs"
 cd "$w" || exit 1
@@ -3148,7 +3148,7 @@ r70 rc --verify-full > rcv.txt 2>&1; rrv=$?
   && ! grep -qi -e stale -e drift rc3.txt \
   && ok "a start after a session whose end checkpoint is missing (S3 stored, checkpoint of tick 600): loads it, replays 300 ticks, goes on with s4; verify-full OK" \
   || bad "recovery ($n3 $n4 $rr3 $rrv ck=$ck1): $(grep -e 'start:' -e 'NEW from' -e stale rc3.txt | head -3 | tr '\n' ' ')"
-grep -q 'Build 0.066' "$root/README.md" && grep -q 'step: session ticks' "$root/README.md" && grep -q 'Fix of 0.066' "$root/docs/EVOLVE.md" \
+grep -q 'Build 0.066' "$root/CHANGELOG.md" && grep -q 'step: session ticks' "$root/CHANGELOG.md" && grep -q 'Fix of 0.066' "$root/docs/EVOLVE.md" \
   && ok "README (build 0.066: the crash fix, step:, the restart) and docs/EVOLVE.md" || bad "0.066 docs"
 cd "$w" || exit 1
 
@@ -3210,7 +3210,7 @@ used73=$(cat "$m73"/entities/*/words.txt | grep -c ' used$')
 nt73=0; for f in "$m73"/diaries/*.jsonl; do n=$(awk -F'"tick":' '{ split($2, a, ","); if (a[1] + 0 > 4000) print }' "$f" | grep -c "exchanged words with\|carried the word"); [ "$n" -gt 0 ] && nt73=$((nt73 + 1)); done
 [ $r73p = 0 ] && [ $r73a = 0 ] && [ $r73b = 0 ] && [ $r73v = 0 ] && grep -q '^verify: OK' v73.txt && [ "$ns73" = 4 ] && [ "$ls73" = 2 ] && [ "$first73" = 0 ] \
   && [ "$same73" = 1 ] && [ "$wide73" -gt 0 ] && [ "$used73" -gt 0 ] && [ "$nt73" -ge 2 ] && grep -q '^lesson.enabled = 1' "$root/data/limits.txt" \
-  && grep -q 'lesson=1' "$root/README.md" && grep -q 'lesson=1' "$root/docs/EVOLVE.md" \
+  && grep -q 'lesson=1' "$root/CHANGELOG.md" && grep -q 'lesson=1' "$root/docs/EVOLVE.md" \
   && ok "lesson=1 on sessions 3-4 only (S lines: $ls73 of $ns73), sessions 1-2 as a plain run, verify-full OK; the lesson pool wider than missing-by-one ($wide73 wesen-sessions), $used73 'used' lines, $nt73 wesen taught (anyone may teach; the counters agree with the scans: DIARY_CHECK_INDEX=1)" \
   || bad "lesson=1 ($r73p $r73a $r73b verify=$r73v marks=$ls73/$ns73 first=$first73 same=$same73 wide=$wide73 used=$used73 teachers=$nt73)"
 cd "$w" || exit 1
